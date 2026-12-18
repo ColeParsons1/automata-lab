@@ -1,0 +1,87 @@
+import unittest
+
+from automatalab import Grid, LIFE, HIGHLIFE
+from automatalab import census, patterns
+
+
+class CycleDetectionTests(unittest.TestCase):
+    def test_blinker_period_two(self):
+        g = Grid.from_cells(7, 7, patterns.get("blinker"), offset=(2, 3))
+        self.assertEqual(census.detect_cycle(g, LIFE), (0, 2))
+
+    def test_block_period_one(self):
+        g = Grid.from_cells(6, 6, patterns.get("block"), offset=(2, 2))
+        self.assertEqual(census.detect_cycle(g, LIFE), (0, 1))
+
+    def test_pulsar_period_three(self):
+        g = Grid.from_cells(19, 19, patterns.get("pulsar"), offset=(3, 3))
+        self.assertEqual(census.detect_cycle(g, LIFE), (0, 3))
+
+    def test_transient_then_cycle(self):
+        # the "pre-block" L-tromino becomes a block after one generation
+        g = Grid.from_cells(6, 6, [(2, 2), (3, 2), (2, 3)])
+        self.assertEqual(census.detect_cycle(g, LIFE), (1, 1))
+
+    def test_no_cycle_within_budget(self):
+        g = Grid.from_cells(40, 40, patterns.get("glider"))
+        self.assertIsNone(census.detect_cycle(g, LIFE, max_generations=20))
+
+
+class ClassifyTests(unittest.TestCase):
+    def check(self, name, kind, period, disp=(0, 0)):
+        c = census.classify(patterns.get(name), LIFE)
+        self.assertEqual(c.kind, kind, name)
+        self.assertEqual(c.period, period, name)
+        self.assertEqual(c.displacement, disp, name)
+        self.assertEqual(c.name, name)
+
+    def test_still_lifes(self):
+        for name in ("block", "beehive", "loaf", "boat", "tub", "ship", "pond"):
+            self.check(name, "still life", 1)
+
+    def test_oscillators(self):
+        self.check("blinker", "oscillator", 2)
+        self.check("toad", "oscillator", 2)
+        self.check("beacon", "oscillator", 2)
+        self.check("pulsar", "oscillator", 3)
+        self.check("pentadecathlon", "oscillator", 15)
+
+    def test_spaceships(self):
+        self.check("glider", "spaceship", 4, (1, 1))
+        c = census.classify(patterns.get("lwss"), LIFE)
+        self.assertEqual((c.kind, c.period), ("spaceship", 4))
+        self.assertEqual(abs(c.displacement[0]) + abs(c.displacement[1]), 2)
+
+    def test_names_are_orientation_independent(self):
+        glider = patterns.get("glider")
+        rotated = [(-y, x) for x, y in glider]
+        self.assertEqual(census.classify(rotated, LIFE).name, "glider")
+
+    def test_died(self):
+        self.assertEqual(census.classify([(0, 0), (1, 0)], LIFE).kind, "died")
+        self.assertEqual(census.classify([], LIFE).kind, "died")
+
+    def test_names_only_for_life(self):
+        c = census.classify(patterns.get("block"), HIGHLIFE)
+        self.assertEqual(c.kind, "still life")
+        self.assertIsNone(c.name)
+        self.assertEqual(c.label(), "still life (4 cells)")
+
+
+class ComponentTests(unittest.TestCase):
+    def test_separates_distant_objects(self):
+        a = patterns.get("block")
+        b = [(x + 10, y) for x, y in patterns.get("blinker")]
+        groups = census.components(a + b)
+        self.assertEqual(sorted(len(g) for g in groups), [3, 4])
+
+    def test_soup_census_is_seeded(self):
+        t1, s1 = census.soup_census(LIFE, 40, 40, 0.35, seed=5, generations=300, soups=1)
+        t2, s2 = census.soup_census(LIFE, 40, 40, 0.35, seed=5, generations=300, soups=1)
+        self.assertEqual(t1, t2)
+        self.assertEqual(s1, s2)
+        self.assertGreater(sum(t1.values()), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
