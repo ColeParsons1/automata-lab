@@ -140,6 +140,10 @@ def cmd_census(args):
         rule.notation, args.soups, w, h, args.density, args.gens, time.time() - t0))
     print("final live cells: %d" % stats["final_population"])
     print("by kind: " + ", ".join("%s=%d" % kv for kv in sorted(stats["kinds"].items())))
+    cx = _census.complexity(tally, stats)
+    print("complexity: %d objects, %d distinct, entropy %.2f bits, %.0f%% classified, "
+          "longest period %d" % (cx["objects"], cx["diversity"], cx["entropy"],
+                                 100 * cx["classified"], cx["max_period"]))
     width = max([len(k) for k in tally] + [6])
     for label, n in tally.most_common():
         print("  %-*s %5d" % (width, label, n))

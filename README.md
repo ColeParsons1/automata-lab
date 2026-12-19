@@ -132,9 +132,10 @@ pattern that does not fit the grid is refused rather than wrapped.
 
 ```
 $ python3 -m automatalab census --rule B3/S23 --size 64x64 --soups 4 --seed 1
-census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (0.4s)
+census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (0.5s)
 final live cells: 563
 by kind: died=1, oscillator=19, still life=61, unknown=2
+complexity: 80 objects, 12 distinct, entropy 2.61 bits, 96% classified, longest period 2
   block                       29
   beehive                     19
   loaf                        10
@@ -151,7 +152,9 @@ by kind: died=1, oscillator=19, still life=61, unknown=2
   still life (7 cells)         1
 ```
 
-Objects closer than two cells are grouped, so pairs of blinkers show up as larger P2
+The complexity line is what rule sweeps compare: classified objects, distinct labels,
+Shannon entropy of the label distribution, the share of objects that settled into a known
+kind, and the longest period found. Objects closer than two cells are grouped, so pairs of blinkers show up as larger P2
 oscillators; "unknown" means the object had not repeated within 256 generations (for
 example a still-active region or escaping gliders).
 

@@ -22,6 +22,7 @@ __all__ = [
     "components",
     "soup_census",
     "known_name",
+    "complexity",
 ]
 
 
@@ -218,6 +219,7 @@ def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600
     rng = random.Random(seed)
     tally = Counter()
     kinds = Counter()
+    periods = Counter()
     final_pop = 0
     for _ in range(soups):
         s = rng.randrange(1 << 30)
@@ -232,5 +234,35 @@ def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600
             c = classify(comp, rule)
             tally[c.label()] += 1
             kinds[c.kind] += 1
-    stats = {"kinds": dict(kinds), "final_population": final_pop, "soups": soups}
+            if c.kind in ("oscillator", "spaceship"):
+                periods[c.period] += 1
+    stats = {"kinds": dict(kinds), "final_population": final_pop, "soups": soups,
+             "periods": dict(periods)}
     return tally, stats
+
+
+def complexity(tally, stats):
+    """Summary statistics of a soup census, used to compare rules.
+
+    ``objects`` counts every classified debris object; ``diversity`` is the
+    number of distinct labels; ``entropy`` is the Shannon entropy (bits) of
+    the label distribution; ``classified`` is the share of objects that
+    reached a still life, oscillator or spaceship (not died / unknown);
+    ``max_period`` is the longest oscillator or spaceship period seen.
+    """
+    from math import log
+    labels = dict((k, v) for k, v in tally.items() if k not in ("died", "unknown"))
+    total = sum(tally.values())
+    alive = sum(labels.values())
+    entropy = 0.0
+    for v in labels.values():
+        p = v / float(alive)
+        entropy -= p * log(p, 2)
+    periods = stats.get("periods", {})
+    return {
+        "objects": alive,
+        "diversity": len(labels),
+        "entropy": round(entropy + 0.0, 4),
+        "classified": round(alive / float(total), 4) if total else 0.0,
+        "max_period": max(periods) if periods else 0,
+    }

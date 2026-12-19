@@ -103,5 +103,27 @@ class ComponentTests(unittest.TestCase):
         self.assertGreater(sum(t1.values()), 0)
 
 
+class ComplexityTests(unittest.TestCase):
+    def test_metrics_from_tally(self):
+        from collections import Counter
+        tally = Counter({"block": 2, "blinker": 2, "unknown": 1})
+        cx = census.complexity(tally, {"periods": {2: 2}})
+        self.assertEqual(cx["objects"], 4)
+        self.assertEqual(cx["diversity"], 2)
+        self.assertAlmostEqual(cx["entropy"], 1.0)
+        self.assertAlmostEqual(cx["classified"], 0.8)
+        self.assertEqual(cx["max_period"], 2)
+
+    def test_empty_census(self):
+        from collections import Counter
+        cx = census.complexity(Counter(), {})
+        self.assertEqual((cx["objects"], cx["diversity"], cx["entropy"]), (0, 0, 0.0))
+
+    def test_soup_census_records_periods(self):
+        tally, stats = census.soup_census(LIFE, 48, 48, 0.35, seed=1, generations=400)
+        osc = stats["kinds"].get("oscillator", 0) + stats["kinds"].get("spaceship", 0)
+        self.assertEqual(sum(stats["periods"].values()), osc)
+
+
 if __name__ == "__main__":
     unittest.main()
