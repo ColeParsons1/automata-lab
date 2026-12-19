@@ -238,7 +238,9 @@ python3 -m http.server 8000
 
 then open <http://localhost:8000/viewer.html>. Pick a simulation from the drop-down, then
 use Play/Pause, the step buttons, the scrubber and the speed slider (keyboard: space,
-left/right arrows, Home). The side panel shows the rule, generation, population sparkline,
+left/right arrows, Home). The zoom menu (or <kbd>+</kbd>/<kbd>-</kbd>) switches between
+"fit" and fixed 1x-16x pixel scales; when the board is larger than the stage, scroll it to
+pan. The side panel shows the rule, generation, population sparkline,
 the colour legend, and for the Life soup the census of the final debris. The file is fully
 self-contained, so opening it directly from disk also works.
 

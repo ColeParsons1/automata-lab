@@ -142,7 +142,9 @@ header .sub { color:var(--muted); }
 main { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:18px; padding:18px 22px; }
 @media (max-width: 900px) { main { grid-template-columns:1fr; } }
 .stage { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
-canvas#board { display:block; margin:0 auto; image-rendering:pixelated; background:#000; max-width:100%; }
+#wrap { overflow:auto; max-height:72vh; }
+canvas#board { display:block; margin:0 auto; image-rendering:pixelated; background:#000; }
+#wrap.fit canvas#board { max-width:100%; }
 .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
 button, select { background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 11px; font:inherit; cursor:pointer; }
 button:hover, select:hover { border-color:var(--muted); }
@@ -171,7 +173,7 @@ kbd { background:#21262d; border:1px solid var(--line); border-radius:4px; paddi
 </header>
 <main>
   <section class="stage">
-    <canvas id="board"></canvas>
+    <div id="wrap" class="fit"><canvas id="board"></canvas></div>
     <div class="controls">
       <button id="play" class="primary">&#9654; Play</button>
       <button id="back" title="step back">&#9664;&#9664;</button>
@@ -180,8 +182,12 @@ kbd { background:#21262d; border:1px solid var(--line); border-radius:4px; paddi
       <input id="scrub" type="range" min="0" value="0" aria-label="generation">
       <label>speed <input id="speed" type="range" min="1" max="60" value="15"></label>
       <span id="fps"></span>
+      <label>zoom <select id="zoom" aria-label="zoom">
+        <option value="0">fit</option><option value="1">1x</option><option value="2">2x</option>
+        <option value="4">4x</option><option value="8">8x</option><option value="16">16x</option>
+      </select></label>
     </div>
-    <p class="desc" style="margin-top:10px">Keys: <kbd>space</kbd> play/pause, <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step, <kbd>Home</kbd> restart.</p>
+    <p class="desc" style="margin-top:10px">Keys: <kbd>space</kbd> play/pause, <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step, <kbd>Home</kbd> restart, <kbd>+</kbd>/<kbd>-</kbd> zoom (scroll to pan).</p>
   </section>
   <aside>
     <div class="card">
@@ -233,9 +239,7 @@ const DATA = __DATA__;
     frames = decode(sim);
     rgb = sim.palette.map(hex);
     board.width = sim.width; board.height = sim.height;
-    const scale = Math.max(1, Math.floor(Math.min(820 / sim.width, 620 / sim.height)));
-    board.style.width = (sim.width * scale) + "px";
-    board.style.height = (sim.height * scale) + "px";
+    applyZoom();
     img = ctx.createImageData(sim.width, sim.height);
     $("scrub").max = frames.length - 1;
     $("rule").textContent = sim.ruleName + (sim.ruleName !== sim.rule ? " (" + sim.rule + ")" : "");
@@ -249,6 +253,21 @@ const DATA = __DATA__;
       $("census").innerHTML = sim.census.map(r => "<tr><td>" + r[0] + '</td><td class="n">' + r[1] + "</td></tr>").join("");
     } else { card.style.display = "none"; }
     gen = 0; draw();
+  }
+
+  function applyZoom() {
+    // "fit" picks the largest whole-pixel scale that fits; a fixed zoom may
+    // overflow, and the wrapper then scrolls so the board can be panned
+    const z = +$("zoom").value;
+    const scale = z || Math.max(1, Math.floor(Math.min(820 / sim.width, 620 / sim.height)));
+    $("wrap").className = z ? "" : "fit";
+    board.style.width = (sim.width * scale) + "px";
+    board.style.height = (sim.height * scale) + "px";
+  }
+
+  function zoomBy(d) {
+    const z = $("zoom"), i = Math.min(z.options.length - 1, Math.max(0, z.selectedIndex + d));
+    z.selectedIndex = i; applyZoom();
   }
 
   function draw() {
@@ -300,6 +319,7 @@ const DATA = __DATA__;
   $("fps").textContent = $("speed").value + " gen/s";
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "SELECT") return;
+    if (e.key === "+" || e.key === "=" || e.key === "-") { zoomBy(e.key === "-" ? -1 : 1); return; }
     // a focused slider already moves itself on arrows/Home and fires oninput;
     // handling the key here as well used to step two generations per press
     if (e.target.tagName === "INPUT" && e.code !== "Space") return;
@@ -311,6 +331,7 @@ const DATA = __DATA__;
   const sel = $("sim");
   DATA.sims.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s.title; sel.appendChild(o); });
   sel.onchange = () => load(+sel.value);
+  $("zoom").onchange = () => sim && applyZoom();
   window.addEventListener("resize", () => sim && spark());
   load(0);
 })();

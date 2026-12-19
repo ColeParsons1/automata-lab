@@ -123,6 +123,12 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(len(sim["frames"]), 9)
         self.assertEqual(sim["population"], [5] * 9)
 
+    def test_viewer_has_zoom_levels(self):
+        html = render.build_viewer([{"rule": LIFE, "frames": [Grid(8, 8)]}])
+        for z in ("0", "1", "2", "4", "8", "16"):
+            self.assertIn('<option value="%s">' % z, html)
+        self.assertIn("function applyZoom()", html)
+
     def test_cli_run_writes_viewer(self):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "v.html")
