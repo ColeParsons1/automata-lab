@@ -56,6 +56,97 @@ def _neighbor_table(width, height, wrap):
     return table
 
 
+_TO_BITS = bytes([48] + [49] * 255)       # 0 -> "0", anything else -> "1"
+_FROM_BITS = bytes.maketrans(b"01", b"\x00\x01")
+_GEOMETRY = {}
+
+
+def _geometry(width, height):
+    """Column masks for the whole-grid integer layout (cached)."""
+    key = (width, height)
+    geo = _GEOMETRY.get(key)
+    if geo is None:
+        n = width * height
+        full = (1 << n) - 1
+        # cell (x, y) lives at bit n-1-(y*width+x), so column 0 is the top bit of each row
+        row_left = 1 << (width - 1)
+        col_first = sum(row_left << (width * r) for r in range(height))
+        col_last = col_first >> (width - 1)
+        geo = _GEOMETRY[key] = (n, full, col_first, col_last)
+    return geo
+
+
+def _bit_step(grid, rule_sets):
+    """One outer-totalistic generation computed on the whole grid at once.
+
+    The grid is packed into a single Python integer (one bit per cell).  The
+    eight neighbour planes are shifted copies of it, summed with bit-sliced
+    adders into four count planes, and the B/S sets are applied as boolean
+    masks.  Every operation runs over all cells in C, so the cost per
+    generation barely depends on density.
+    """
+    w, h, wrap = grid.width, grid.height, grid.wrap
+    n, full, col_first, col_last = _geometry(w, h)
+    g = int(grid.cells.translate(_TO_BITS), 2) if n else 0
+    not_first = full ^ col_first
+    not_last = full ^ col_last
+    west = (g >> 1) & not_first         # value of the cell to the left
+    east = (g << 1) & not_last          # value of the cell to the right
+    if wrap:
+        west |= (g << (w - 1)) & col_first
+        east |= (g >> (w - 1)) & col_last
+        up_shift = n - w
+
+        def north(v):
+            return (v >> w) | ((v << up_shift) & full)
+
+        def south(v):
+            return ((v << w) & full) | (v >> up_shift)
+    else:
+        def north(v):
+            return v >> w
+
+        def south(v):
+            return (v << w) & full
+    a1, a2, a3 = north(west), north(g), north(east)
+    b1, b2, b3 = south(west), south(g), south(east)
+    # three full adders and a half adder give weight-1 and weight-2 planes
+    sa = a1 ^ a2 ^ a3
+    ca = (a1 & a2) | (a3 & (a1 ^ a2))
+    sb = b1 ^ b2 ^ b3
+    cb = (b1 & b2) | (b3 & (b1 ^ b2))
+    sc = west ^ east
+    cc = west & east
+    ones = sa ^ sb ^ sc
+    cd = (sa & sb) | (sc & (sa ^ sb))
+    t1 = ca ^ cb ^ cc
+    t2 = (ca & cb) | (cc & (ca ^ cb))
+    twos = t1 ^ cd
+    t3 = t1 & cd
+    fours = t2 ^ t3
+    eights = t2 & t3
+    bits = (ones, twos, fours)
+    nots = (ones ^ full, twos ^ full, fours ^ full)
+
+    def count_is(k):
+        if k == 8:
+            return eights
+        m = full
+        for b in range(3):
+            m &= bits[b] if (k >> b) & 1 else nots[b]
+        return m if k else m & (eights ^ full)
+
+    birth, survive = rule_sets
+    born = 0
+    for k in birth:
+        born |= count_is(k)
+    keep = 0
+    for k in survive:
+        keep |= count_is(k)
+    nxt = (g & keep) | (born & (g ^ full))
+    return bytearray(format(nxt, "0%db" % n).encode("ascii").translate(_FROM_BITS))
+
+
 class Grid(object):
     """A finite grid of small integer states (0 = dead / empty)."""
 
@@ -193,27 +284,15 @@ class LifeLikeRule(object):
         return "LifeLikeRule(%s)" % self.notation
 
     def step(self, grid):
-        cells = grid.cells
-        nbr = grid.neighbors()
-        counts = {}
-        get = counts.get
-        live = [i for i, v in enumerate(cells) if v]
-        for i in live:
-            for j in nbr[i]:
-                counts[j] = get(j, 0) + 1
-        out = bytearray(len(cells))
-        birth, survive = self.birth, self.survive
-        for j, c in counts.items():
-            if cells[j]:
-                if c in survive:
-                    out[j] = 1
-            elif c in birth:
-                out[j] = 1
-        if 0 in survive:
-            for i in live:
-                if i not in counts:
-                    out[i] = 1
-        return Grid(grid.width, grid.height, grid.wrap, out)
+        """Advance a finite grid one generation (bit-parallel, see _bit_step)."""
+        return Grid(grid.width, grid.height, grid.wrap,
+                    _bit_step(grid, self._masks()))
+
+    def _masks(self):
+        m = getattr(self, "_mask_cache", None)
+        if m is None:
+            m = self._mask_cache = (tuple(sorted(self.birth)), tuple(sorted(self.survive)))
+        return m
 
     def step_set(self, live):
         counts = {}

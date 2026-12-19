@@ -103,6 +103,49 @@ class LifeDynamicsTests(unittest.TestCase):
         self.assertEqual(sorted(g1.live_cells()), [(4, 3), (4, 5), (5, 3), (5, 5)])
 
 
+def _reference_step(grid, rule):
+    """Cell-by-cell neighbour counting, the definition the fast step must match."""
+    w, h = grid.width, grid.height
+    out = Grid(w, h, grid.wrap)
+    for y in range(h):
+        for x in range(w):
+            n = 0
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    if dx or dy:
+                        nx, ny = x + dx, y + dy
+                        if grid.wrap:
+                            n += grid.cells[(ny % h) * w + nx % w]
+                        elif 0 <= nx < w and 0 <= ny < h:
+                            n += grid.cells[ny * w + nx]
+            alive = grid.cells[y * w + x]
+            if (alive and n in rule.survive) or (not alive and n in rule.birth):
+                out.cells[y * w + x] = 1
+    return out
+
+
+class FastStepTests(unittest.TestCase):
+    RULES = ["B3/S23", "B36/S23", "B2/S", "B3678/S34678", "B1/S012345678",
+             "B12345678/S0", "B8/S8", "B45/S0"]
+
+    def test_matches_reference_on_random_grids(self):
+        for i, (w, h) in enumerate([(1, 1), (1, 5), (2, 2), (3, 7), (5, 3),
+                                    (17, 11), (32, 9)]):
+            for wrap in (True, False):
+                for j, text in enumerate(self.RULES):
+                    rule = parse_rule(text)
+                    g = Grid.random(w, h, 0.45, seed=100 * i + j, wrap=wrap)
+                    for _ in range(3):
+                        expect = _reference_step(g, rule)
+                        g = rule.step(g)
+                        self.assertEqual(g, expect, (w, h, wrap, text))
+
+    def test_full_board_counts_eight(self):
+        g = Grid(6, 6, wrap=True, cells=b"\x01" * 36)
+        self.assertEqual(parse_rule("B/S8").step(g).population(), 36)
+        self.assertEqual(LIFE.step(g).population(), 0)
+
+
 class WireworldTests(unittest.TestCase):
     def test_electron_travels_along_wire(self):
         g = Grid(10, 3, wrap=False)

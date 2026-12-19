@@ -23,7 +23,7 @@ python3 -m unittest discover -s tests -v
   `oscillator, period=2`, the glider as `spaceship, period=4,
   displacement=(1, 1)`, and every pattern in the library must classify
   correctly; runs must be deterministic under a seed; torus and
-  unbounded-plane stepping must agree. All 42 tests pass in 0.42 s as
+  unbounded-plane stepping must agree. All 57 tests pass in 0.29 s as
   of the last run.
 - Unaided discovery, measured on the census benchmark
   (`python3 -m automatalab census`): a seeded 96x96 Life soup census
@@ -31,10 +31,12 @@ python3 -m unittest discover -s tests -v
   gliders; seed 42 on 64x64: 13 blinkers, 47 blocks, 25 beehives, plus
   boats/loaves/tubs/ponds/ships — every one identified, not just
   counted).
-- Scale: on large grids the engine sustains **~2.8 million
-  cell-updates/second** (256x192 grid, 100 generations in 1.76 s,
-  Apple Silicon, pure Python). A 3-soup 96x64 census at 600 generations
-  per soup completes in ~2.5 s.
+- Scale: Life-like rules step the whole grid as one packed Python
+  integer (bit-sliced neighbour adders), sustaining **~95 million
+  cell-updates/second** (256x192 grid, 100 generations in 0.05 s, Apple
+  Silicon, pure Python; the earlier per-cell loop managed 2.4 million on
+  the same run). A 3-soup 96x64 census at 600 generations per soup
+  completes in ~0.8 s (was ~2.0 s), now dominated by classification.
 
 The bar for future work: reproduce the complexity-vs-Langton's-lambda
 curve across a rule sweep — census statistics (object count, diversity,
@@ -110,7 +112,7 @@ lwss under B3/S23: lwss (kind=spaceship, period=4, displacement=(-2, 0), settled
 
 ```
 $ python3 -m automatalab run --rule B36/S23 --size 96x64 --gens 300 --seed 3
-rule B36/S23  grid 96x64  300 generations in 0.56s
+rule B36/S23  grid 96x64  300 generations in 0.02s
 population: start 1835  min 456  max 2167  final 527
 no cycle within 200 further generations
 ```
@@ -125,7 +127,7 @@ pattern that does not fit the grid is refused rather than wrapped.
 
 ```
 $ python3 -m automatalab census --rule B3/S23 --size 64x64 --soups 4 --seed 1
-census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (1.8s)
+census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (0.4s)
 final live cells: 563
 by kind: died=1, oscillator=19, still life=61, unknown=2
   block                       29
@@ -158,7 +160,7 @@ $ python3 -m automatalab demo --out viewer.html
   Day & Night (B3678/S34678)          200 frames  final population 4959
   Seeds (B2/S)                         60 frames  final population 838
   Wireworld: three clocks             240 frames  final population 401
-wrote viewer.html (690.9 KB) in 7.4s
+wrote viewer.html (690.9 KB) in 3.1s
 ```
 
 ## Viewing in a browser
@@ -194,7 +196,7 @@ print(census.detect_cycle(blinker, rule))          # (0, 2): cycle from gen 0, p
 ```
 $ python3 -m unittest discover -s tests -v
 ...
-Ran 42 tests in 0.470s
+Ran 57 tests in 0.289s
 
 OK
 ```
@@ -219,9 +221,9 @@ structure at rule-space scale:
 * **Automatic spaceship search**: sweep rules and let census-based
       detection report every distinct (period, displacement) spaceship
       the sweep discovers
-* **Throughput**: profile the neighbour-counting inner loop (bar: more
-      cell-updates/s at identical results), then a HashLife-style
-      quadtree engine for very large grids and long runs
+* **Throughput**: the bit-parallel step is done (40x, identical
+      results); next is a HashLife-style quadtree engine for very large
+      grids and long runs
 * Generations-style multi-state rules (`B2/S/C3`, Brian's Brain) and
   non-totalistic (Hensel) isotropic rules — widening the rule space the
   census can sweep
