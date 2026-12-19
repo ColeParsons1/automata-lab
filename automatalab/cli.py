@@ -1,6 +1,7 @@
 """Command-line interface: ``python3 -m automatalab <command> ...``."""
 
 import argparse
+import json
 import sys
 import time
 
@@ -138,6 +139,20 @@ def cmd_census(args):
     t0 = time.time()
     tally, stats = _census.soup_census(rule, w, h, args.density, args.seed, args.gens, args.soups,
                                        escape=not args.no_escape)
+    if args.json:
+        doc = {"rule": rule.notation, "width": w, "height": h, "density": args.density,
+               "seed": args.seed, "generations": args.gens, "soups": args.soups,
+               "escape": not args.no_escape,
+               "objects": dict(tally.most_common()),
+               "kinds": stats["kinds"], "periods": dict((str(k), v) for k, v in
+                                                        sorted(stats["periods"].items())),
+               "escaped": stats["escaped"],
+               "ships": dict((k, {"period": v[0], "speed": v[1]})
+                             for k, v in sorted(stats["ships"].items())),
+               "final_population": stats["final_population"],
+               "complexity": _census.complexity(tally, stats)}
+        print(json.dumps(doc, indent=2))
+        return 0
     print("census: rule %s, %d soup(s) of %dx%d at density %.2f, %d generations (%.1fs)" % (
         rule.notation, args.soups, w, h, args.density, args.gens, time.time() - t0))
     print("final live cells: %d  spaceships caught leaving: %d" % (
@@ -286,6 +301,7 @@ def build_parser():
     c.add_argument("--soups", type=_count(1), default=4)
     c.add_argument("--no-escape", action="store_true",
                    help="let spaceships crash into the border instead of catching them")
+    c.add_argument("--json", action="store_true", help="print the census as JSON")
     c.set_defaults(func=cmd_census)
 
     k = sub.add_parser("classify", help="classify a named pattern")

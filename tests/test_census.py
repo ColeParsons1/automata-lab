@@ -148,6 +148,23 @@ class EscapeTests(unittest.TestCase):
         self.assertEqual(stats["ships"], {"glider": (4, "c/4")})
 
 
+class CensusJsonTests(unittest.TestCase):
+    def test_cli_json_matches_library(self):
+        import contextlib, io, json
+        from automatalab.cli import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = main(["census", "--size", "48x48", "--soups", "2", "--gens", "300",
+                       "--seed", "3", "--json"])
+        self.assertEqual(rc, 0)
+        doc = json.loads(out.getvalue())
+        tally, stats = census.soup_census(LIFE, 48, 48, 0.35, 3, 300, 2)
+        self.assertEqual(doc["objects"], dict(tally))
+        self.assertEqual(doc["kinds"], stats["kinds"])
+        self.assertEqual(doc["complexity"], census.complexity(tally, stats))
+        self.assertEqual(doc["rule"], "B3/S23")
+
+
 class ComplexityTests(unittest.TestCase):
     def test_metrics_from_tally(self):
         from collections import Counter

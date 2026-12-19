@@ -166,6 +166,10 @@ Soups run on a dead-bordered grid, and a glider that reaches a dead border turns
 block. Every 16 generations the census therefore looks for small objects in the outer 12
 cells that classify as spaceships heading outwards, records them and removes them before
 they hit the wall: the 4 gliders above were caught this way. `--no-escape` turns this off.
+`--json` prints the same census as a JSON document (`objects`, `kinds`, `periods`,
+`escaped`, `ships`, `final_population`, `complexity`, plus the run parameters); for example
+`census --size 64x64 --soups 2 --seed 4 --json` reports `"ships": {"glider": {"period": 4,
+"speed": "c/4"}}` and `"complexity": {"objects": 30, "diversity": 7, ...}`.
 Objects closer than two cells are grouped, so pairs of blinkers show up as larger P2
 oscillators; "unknown" means the object had not repeated within 256 generations (for
 example a still-active region or escaping gliders).
