@@ -22,6 +22,28 @@ def _size(text):
     return (w, h)
 
 
+def _density(text):
+    try:
+        d = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError("density must be a number")
+    if not 0.0 <= d <= 1.0:
+        raise argparse.ArgumentTypeError("density must be between 0 and 1, got %s" % text)
+    return d
+
+
+def _count(minimum):
+    def parse(text):
+        try:
+            n = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError("expected an integer, got %r" % text)
+        if n < minimum:
+            raise argparse.ArgumentTypeError("must be at least %d, got %d" % (minimum, n))
+        return n
+    return parse
+
+
 def _rule(text):
     try:
         return parse_rule(text)
@@ -176,28 +198,28 @@ def build_parser():
     r = sub.add_parser("run", help="run a rule and optionally write a viewer")
     r.add_argument("--rule", type=_rule, default=_rules.LIFE)
     r.add_argument("--size", type=_size, default=(96, 64))
-    r.add_argument("--gens", type=int, default=200)
+    r.add_argument("--gens", type=_count(0), default=200)
     r.add_argument("--seed", type=int, default=1)
-    r.add_argument("--density", type=float, default=0.3)
+    r.add_argument("--density", type=_density, default=0.3)
     r.add_argument("--pattern", help="named pattern or .rle file instead of a random soup")
     r.add_argument("--bounded", action="store_true", help="dead border instead of a torus")
-    r.add_argument("--cycle-check", type=int, default=200)
+    r.add_argument("--cycle-check", type=_count(1), default=200)
     r.add_argument("--out", help="write a viewer HTML file")
     r.set_defaults(func=cmd_run)
 
     c = sub.add_parser("census", help="census the debris of random soups")
     c.add_argument("--rule", type=_rule, default=_rules.LIFE)
     c.add_argument("--size", type=_size, default=(64, 64))
-    c.add_argument("--gens", type=int, default=600)
+    c.add_argument("--gens", type=_count(0), default=600)
     c.add_argument("--seed", type=int, default=1)
-    c.add_argument("--density", type=float, default=0.35)
-    c.add_argument("--soups", type=int, default=4)
+    c.add_argument("--density", type=_density, default=0.35)
+    c.add_argument("--soups", type=_count(1), default=4)
     c.set_defaults(func=cmd_census)
 
     k = sub.add_parser("classify", help="classify a named pattern")
     k.add_argument("pattern")
     k.add_argument("--rule", type=_rule, default=_rules.LIFE)
-    k.add_argument("--gens", type=int, default=512)
+    k.add_argument("--gens", type=_count(1), default=512)
     k.set_defaults(func=cmd_classify)
 
     d = sub.add_parser("demo", help="write the multi-simulation demo viewer")

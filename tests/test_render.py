@@ -75,6 +75,18 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("--pattern", err.getvalue())
 
+    def test_cli_rejects_out_of_range_numbers(self):
+        bad = [["run", "--density", "1.5"], ["run", "--density", "x"],
+               ["run", "--gens", "-3"], ["run", "--cycle-check", "0"],
+               ["census", "--soups", "0"], ["census", "--density", "-0.1"],
+               ["classify", "blinker", "--gens", "0"]]
+        for argv in bad:
+            err = io.StringIO()
+            with self.assertRaises(SystemExit, msg=argv) as cm, contextlib.redirect_stderr(err):
+                main(argv)
+            self.assertEqual(cm.exception.code, 2)
+            self.assertIn("error: argument", err.getvalue(), argv)
+
     def test_cli_rejects_bad_rule(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             main(["run", "--rule", "B9/S", "--gens", "1"])
