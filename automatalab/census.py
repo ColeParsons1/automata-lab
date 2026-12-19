@@ -120,6 +120,9 @@ class Classification(object):
 
 def classify(cells, rule, max_generations=256, max_population=2000):
     """Classify an isolated pattern on the unbounded plane."""
+    if not hasattr(rule, "step_set"):
+        raise TypeError("classification needs a two-state life-like rule, not %s"
+                        % getattr(rule, "name", rule))
     live = set(cells)
     if not live:
         return Classification("died")

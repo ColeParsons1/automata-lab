@@ -33,6 +33,9 @@ def _initial_grid(args, rule):
     w, h = args.size
     wrap = not args.bounded
     if rule.states > 2:
+        if args.pattern:
+            raise ValueError("--pattern needs a two-state rule; %s always runs the "
+                             "built-in clock circuit" % rule.name)
         cells = _patterns.wireworld_clocks(w, h)
         grid = Grid(w, h, wrap)
         for (x, y), s in cells.items():

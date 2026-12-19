@@ -61,6 +61,20 @@ class ViewerTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertGreater(os.path.getsize(out), 1000)
 
+    def test_cli_classify_rejects_wireworld_cleanly(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = main(["classify", "blinker", "--rule", "wireworld"])
+        self.assertEqual(rc, 2)
+        self.assertIn("two-state", err.getvalue())
+
+    def test_cli_run_rejects_pattern_with_wireworld(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = main(["run", "--rule", "wireworld", "--pattern", "glider", "--gens", "1"])
+        self.assertEqual(rc, 2)
+        self.assertIn("--pattern", err.getvalue())
+
     def test_cli_rejects_bad_rule(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             main(["run", "--rule", "B9/S", "--gens", "1"])
