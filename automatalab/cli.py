@@ -8,6 +8,7 @@ from . import census as _census
 from . import patterns as _patterns
 from . import render as _render
 from . import rules as _rules
+from . import sweep as _sweep
 from .engine import Grid, parse_rule, run
 
 
@@ -159,6 +160,35 @@ def cmd_classify(args):
     return 0
 
 
+def _rule_list(text):
+    out = []
+    for part in text.split(","):
+        if part.strip():
+            rule = _rule(part.strip())
+            if rule.states != 2:
+                raise argparse.ArgumentTypeError("%s is not a two-state rule" % rule.name)
+            out.append(rule)
+    if not out:
+        raise argparse.ArgumentTypeError("no rules given")
+    return out
+
+
+def cmd_sweep(args):
+    rules = args.rules or _sweep.random_rules(args.random, args.rule_seed)
+    w, h = args.size
+    t0 = time.time()
+    rows = _sweep.run_sweep(rules, w, h, args.density, args.seed, args.gens, args.soups)
+    print("sweep: %d rule(s), %d soup(s) of %dx%d each, %d generations (%.1fs)" % (
+        len(rows), args.soups, w, h, args.gens, time.time() - t0))
+    print("%-20s %6s %7s %5s %7s %6s %4s %7s" % (
+        "rule", "lambda", "objects", "kinds", "entropy", "class%", "maxP", "final"))
+    for r in rows:
+        print("%-20s %6.3f %7d %5d %7.2f %6.0f %4d %7d" % (
+            r["rule"], r["lambda"], r["objects"], r["diversity"], r["entropy"],
+            100 * r["classified"], r["max_period"], r["final_population"]))
+    return 0
+
+
 def demo_sims(seed=7):
     """The simulations shipped in the committed viewer.html."""
     sims = []
@@ -248,6 +278,19 @@ def build_parser():
                    help="B/S rule or name (default: the RLE file's rule, else Life)")
     k.add_argument("--gens", type=_count(1), default=512)
     k.set_defaults(func=cmd_classify)
+
+    w = sub.add_parser("sweep", help="census many rules and compare complexity vs lambda")
+    w.add_argument("--rules", type=_rule_list,
+                   help="comma-separated rules (default: a seeded random sample)")
+    w.add_argument("--random", type=_count(1), default=16,
+                   help="number of random rules when --rules is not given")
+    w.add_argument("--rule-seed", type=int, default=1)
+    w.add_argument("--size", type=_size, default=(48, 48))
+    w.add_argument("--gens", type=_count(0), default=300)
+    w.add_argument("--seed", type=int, default=1)
+    w.add_argument("--density", type=_density, default=0.35)
+    w.add_argument("--soups", type=_count(1), default=2)
+    w.set_defaults(func=cmd_sweep)
 
     d = sub.add_parser("demo", help="write the multi-simulation demo viewer")
     d.add_argument("--out", default="viewer.html")

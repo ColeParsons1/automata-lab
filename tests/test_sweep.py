@@ -23,5 +23,38 @@ class LambdaTests(unittest.TestCase):
             sweep.langton_lambda(WIREWORLD)
 
 
+class SweepTests(unittest.TestCase):
+    def test_random_rules_are_seeded_distinct_and_b0_free(self):
+        a = sweep.random_rules(20, seed=3)
+        self.assertEqual([r.notation for r in a], [r.notation for r in sweep.random_rules(20, seed=3)])
+        self.assertEqual(len(set(r.notation for r in a)), 20)
+        self.assertTrue(all(0 not in r.birth for r in a))
+        lams = [sweep.langton_lambda(r) for r in a]
+        self.assertLess(min(lams), 0.25)
+        self.assertGreater(max(lams), 0.6)
+
+    def test_run_sweep_rows_sorted_and_deduplicated(self):
+        rules = [DAY_AND_NIGHT, LIFE, SEEDS, parse_rule("B2/S")]
+        rows = sweep.run_sweep(rules, 32, 32, generations=150, soups=1)
+        self.assertEqual([r["rule"] for r in rows], ["B2/S", "B3/S23", "B3678/S34678"])
+        self.assertEqual(tuple(rows[0]), sweep.COLUMNS)
+        life = rows[1]
+        self.assertGreater(life["objects"], 0)
+        self.assertGreater(life["classified"], 0.5)
+
+    def test_cli_sweep_prints_table(self):
+        import contextlib, io
+        from automatalab.cli import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = main(["sweep", "--rules", "life,B36/S23", "--size", "32x32",
+                       "--gens", "100", "--soups", "1"])
+        self.assertEqual(rc, 0)
+        lines = out.getvalue().splitlines()
+        self.assertTrue(lines[0].startswith("sweep: 2 rule(s)"))
+        self.assertTrue(lines[2].startswith("B3/S23"))
+        self.assertTrue(lines[3].startswith("B36/S23"))
+
+
 if __name__ == "__main__":
     unittest.main()

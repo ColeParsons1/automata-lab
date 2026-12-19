@@ -70,8 +70,8 @@ repository is viewable straight away.
 | `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, a Wireworld clock circuit |
 | `automatalab/census.py` | State-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
 | `automatalab/render.py` | Delta-encoded frames (changed cells only, base-32 varint gaps) embedded as JSON in a self-contained canvas viewer |
-| `automatalab/sweep.py` | Langton's lambda for B/S rules (fraction of the 512 neighbourhood configurations that end alive) |
-| `automatalab/cli.py` | `rules`, `run`, `census`, `classify`, `demo` subcommands |
+| `automatalab/sweep.py` | Langton's lambda for B/S rules, seeded random rule samples, and `run_sweep` (one census per rule, sorted by lambda) |
+| `automatalab/cli.py` | `rules`, `run`, `census`, `classify`, `sweep`, `demo` subcommands |
 
 Notes on the data format: each frame in `viewer.html` stores only the cells that changed
 since the previous frame, so a 500-generation 128x96 Life run costs well under 1 MB. The
@@ -158,7 +158,27 @@ kind, and the longest period found. Objects closer than two cells are grouped, s
 oscillators; "unknown" means the object had not repeated within 256 generations (for
 example a still-active region or escaping gliders).
 
-### Build the demo viewer
+### Rule sweep: complexity against lambda
+
+```
+$ python3 -m automatalab sweep --rules life,highlife,seeds,daynight,B36/S125,B3/S12345,B368/S245
+sweep: 7 rule(s), 2 soup(s) of 48x48 each, 300 generations (3.1s)
+rule                 lambda objects kinds entropy class% maxP   final
+B2/S                  0.055       3     1    0.00     12    2     935
+B3/S23                0.273      15     6    2.10    100    2      91
+B36/S23               0.328      13     5    2.10     87    2     119
+B36/S125              0.344      16     5    1.88     89    0     235
+B368/S245             0.467       3     3    1.58    100    4      13
+B3678/S34678          0.500       4     4    2.00    100   16      25
+B3/S12345             0.535       0     0    0.00      0    0    2263
+```
+
+Every rule gets the same seeded soups, so rows differ only by the rule. Without `--rules`
+the sweep draws `--random N` rules (seeded by `--rule-seed`) whose tables range from nearly
+empty to nearly full. Exploding rules such as Seeds and B3/S12345 leave one huge active
+region, which shows up as a low classified share and zero objects.
+
+
 
 ```
 $ python3 -m automatalab demo --out viewer.html
