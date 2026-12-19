@@ -137,6 +137,15 @@ class PatternParsingTests(unittest.TestCase):
         self.assertEqual(rule, "B3/S23")
         self.assertEqual(sorted(cells), sorted(patterns.get("glider")))
 
+    def test_rle_ignores_whitespace_between_tags(self):
+        cells, _ = patterns.parse_rle("x = 3, y = 3\nb o $2b o\t$ 3o !")
+        self.assertEqual(sorted(cells), sorted(patterns.get("glider")))
+
+    def test_rle_drops_bounded_grid_suffix(self):
+        _, rule = patterns.parse_rle("x = 3, y = 3, rule = B3/S23:T40,30\nbo$2bo$3o!")
+        self.assertEqual(rule, "B3/S23")
+        self.assertEqual(parse_rule(rule), LIFE)
+
     def test_unknown_pattern(self):
         with self.assertRaises(KeyError):
             patterns.get("no-such-thing")

@@ -20,7 +20,8 @@ def parse_rle(text):
     """Parse the common ``x = .., y = .., rule = ..`` RLE format.
 
     Returns ``(cells, rule_string_or_None)``.  Multi-state letters other than
-    ``b``/``.`` count as alive.
+    ``b``/``.`` count as alive.  Whitespace between tags is ignored, and a
+    Golly bounded-grid suffix on the rule (``B3/S23:T40,30``) is dropped.
     """
     rule = None
     body = []
@@ -31,7 +32,7 @@ def parse_rle(text):
         if s.startswith("x") and "=" in s:
             m = re.search(r"rule\s*=\s*([^,\s]+)", s)
             if m:
-                rule = m.group(1)
+                rule = m.group(1).split(":")[0]
             continue
         body.append(s)
     data = "".join(body)
@@ -39,6 +40,8 @@ def parse_rle(text):
     x = y = 0
     count = ""
     for ch in data:
+        if ch.isspace():
+            continue
         if ch.isdigit():
             count += ch
             continue
