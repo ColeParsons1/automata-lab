@@ -300,6 +300,9 @@ const DATA = __DATA__;
   $("fps").textContent = $("speed").value + " gen/s";
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "SELECT") return;
+    // a focused slider already moves itself on arrows/Home and fires oninput;
+    // handling the key here as well used to step two generations per press
+    if (e.target.tagName === "INPUT" && e.code !== "Space") return;
     if (e.code === "Space") { e.preventDefault(); toggle(); }
     else if (e.code === "ArrowRight") stepBy(1);
     else if (e.code === "ArrowLeft") stepBy(-1);
