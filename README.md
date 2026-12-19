@@ -117,7 +117,9 @@ no cycle within 200 further generations
 
 Add `--out myrun.html` to record the run into a viewer, `--pattern glider` (or a path to an
 `.rle` file) to start from a pattern instead of a random soup, and `--bounded` for a dead
-border instead of a torus.
+border instead of a torus. `classify` accepts an `.rle` path too. When an RLE header names a
+rule (`x = 5, y = 4, rule = B36/S23`) that rule is used unless `--rule` is given, and a
+pattern that does not fit the grid is refused rather than wrapped.
 
 ### Soup census
 

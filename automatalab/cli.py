@@ -51,6 +51,28 @@ def _rule(text):
         raise argparse.ArgumentTypeError(str(exc))
 
 
+def _load_pattern(spec):
+    """Cells and embedded rule (or None) of a named pattern or ``.rle`` file."""
+    if spec.lower().endswith(".rle"):
+        with open(spec) as fh:
+            cells, rule_text = _patterns.parse_rle(fh.read())
+        if not cells:
+            raise ValueError("%s contains no live cells" % spec)
+        return cells, rule_text
+    return _patterns.get(spec), None
+
+
+def _resolve_rule(args):
+    """--rule if given, else the rule embedded in an RLE pattern, else Life."""
+    if args.rule is not None:
+        return args.rule
+    if getattr(args, "pattern", None):
+        _, rule_text = _load_pattern(args.pattern)
+        if rule_text:
+            return parse_rule(rule_text)
+    return _rules.LIFE
+
+
 def _initial_grid(args, rule):
     w, h = args.size
     wrap = not args.bounded
@@ -65,13 +87,12 @@ def _initial_grid(args, rule):
                 grid.set(x, y, s)
         return grid
     if args.pattern:
-        if args.pattern.endswith(".rle"):
-            with open(args.pattern) as fh:
-                cells, _ = _patterns.parse_rle(fh.read())
-        else:
-            cells = _patterns.get(args.pattern)
+        cells, _ = _load_pattern(args.pattern)
         pw = max(x for x, _ in cells) + 1
         ph = max(y for _, y in cells) + 1
+        if pw > w or ph > h:
+            raise ValueError("pattern is %dx%d but the grid is only %dx%d; pass a larger --size"
+                             % (pw, ph, w, h))
         return Grid.from_cells(w, h, cells, wrap, offset=((w - pw) // 2, (h - ph) // 2))
     return Grid.random(w, h, args.density, seed=args.seed, wrap=wrap)
 
@@ -86,7 +107,7 @@ def cmd_rules(args):
 
 
 def cmd_run(args):
-    rule = args.rule
+    rule = args.rule = _resolve_rule(args)
     grid = _initial_grid(args, rule)
     t0 = time.time()
     frames = run(grid, rule, args.gens)
@@ -111,7 +132,7 @@ def cmd_run(args):
 
 
 def cmd_census(args):
-    rule = args.rule
+    rule = args.rule or _rules.LIFE
     w, h = args.size
     t0 = time.time()
     tally, stats = _census.soup_census(rule, w, h, args.density, args.seed, args.gens, args.soups)
@@ -126,8 +147,8 @@ def cmd_census(args):
 
 
 def cmd_classify(args):
-    rule = args.rule
-    cells = _patterns.get(args.pattern)
+    rule = _resolve_rule(args)
+    cells, _ = _load_pattern(args.pattern)
     c = _census.classify(cells, rule, max_generations=args.gens)
     print("%s under %s: %s (kind=%s, period=%d, displacement=%s, settled after %d gens)" % (
         args.pattern, rule.notation, c.label(), c.kind, c.period, c.displacement, c.settle))
@@ -196,7 +217,8 @@ def build_parser():
     sub.add_parser("rules", help="list named rules and patterns").set_defaults(func=cmd_rules)
 
     r = sub.add_parser("run", help="run a rule and optionally write a viewer")
-    r.add_argument("--rule", type=_rule, default=_rules.LIFE)
+    r.add_argument("--rule", type=_rule, default=None,
+                   help="B/S rule or name (default: the RLE file's rule, else Life)")
     r.add_argument("--size", type=_size, default=(96, 64))
     r.add_argument("--gens", type=_count(0), default=200)
     r.add_argument("--seed", type=int, default=1)
@@ -208,7 +230,7 @@ def build_parser():
     r.set_defaults(func=cmd_run)
 
     c = sub.add_parser("census", help="census the debris of random soups")
-    c.add_argument("--rule", type=_rule, default=_rules.LIFE)
+    c.add_argument("--rule", type=_rule, default=None)
     c.add_argument("--size", type=_size, default=(64, 64))
     c.add_argument("--gens", type=_count(0), default=600)
     c.add_argument("--seed", type=int, default=1)
@@ -217,8 +239,9 @@ def build_parser():
     c.set_defaults(func=cmd_census)
 
     k = sub.add_parser("classify", help="classify a named pattern")
-    k.add_argument("pattern")
-    k.add_argument("--rule", type=_rule, default=_rules.LIFE)
+    k.add_argument("pattern", help="named pattern or .rle file")
+    k.add_argument("--rule", type=_rule, default=None,
+                   help="B/S rule or name (default: the RLE file's rule, else Life)")
     k.add_argument("--gens", type=_count(1), default=512)
     k.set_defaults(func=cmd_classify)
 
@@ -237,6 +260,6 @@ def main(argv=None):
         return 1
     try:
         return args.func(args)
-    except (KeyError, ValueError, TypeError) as exc:
+    except (KeyError, ValueError, TypeError, OSError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2

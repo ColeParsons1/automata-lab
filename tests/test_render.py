@@ -11,6 +11,57 @@ from automatalab import patterns, render
 from automatalab.cli import main
 
 
+def _cli(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = main(argv)
+    return rc, out.getvalue(), err.getvalue()
+
+
+class PatternFileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def rle(self, name, text):
+        path = os.path.join(self.tmp.name, name)
+        with open(path, "w") as fh:
+            fh.write(text)
+        return path
+
+    def test_classify_reads_rle_file_and_its_rule(self):
+        path = self.rle("ship.rle", "x = 5, y = 4, rule = B36/S23\nbo2bo$o4b$o3bo$4o!")
+        rc, out, _ = _cli(["classify", path])
+        self.assertEqual(rc, 0)
+        self.assertIn("under B36/S23", out)
+        self.assertIn("c/2 spaceship", out)
+
+    def test_explicit_rule_overrides_rle_rule(self):
+        path = self.rle("ship.rle", "x = 5, y = 4, rule = B36/S23\nbo2bo$o4b$o3bo$4o!")
+        rc, out, _ = _cli(["classify", path, "--rule", "life"])
+        self.assertIn("under B3/S23: lwss", out)
+
+    def test_run_uses_rle_rule(self):
+        path = self.rle("rep.rle", "x = 5, y = 5, rule = B36/S23\n2b3o$bo2bo$o3bo$o2bo$3o!")
+        rc, out, _ = _cli(["run", "--pattern", path, "--size", "64x64", "--gens", "12"])
+        self.assertEqual(rc, 0)
+        self.assertIn("rule B36/S23", out)
+        self.assertIn("final 24", out)
+
+    def test_pattern_larger_than_grid_is_an_error(self):
+        rc, _, err = _cli(["run", "--pattern", "gosper-gun", "--size", "16x16", "--gens", "1"])
+        self.assertEqual(rc, 2)
+        self.assertIn("36x9 but the grid is only 16x16", err)
+
+    def test_missing_and_empty_files(self):
+        rc, _, err = _cli(["classify", os.path.join(self.tmp.name, "nope.rle")])
+        self.assertEqual(rc, 2)
+        self.assertIn("error:", err)
+        rc, _, err = _cli(["classify", self.rle("empty.rle", "x = 0, y = 0\n!")])
+        self.assertEqual(rc, 2)
+        self.assertIn("no live cells", err)
+
+
 class EncodingTests(unittest.TestCase):
     def test_two_state_round_trip(self):
         frames = run(Grid.random(37, 23, 0.4, seed=3), LIFE, 25)
