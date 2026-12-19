@@ -56,5 +56,22 @@ class SweepTests(unittest.TestCase):
         self.assertTrue(lines[3].startswith("B36/S23"))
 
 
+    def test_cli_sweep_writes_csv(self):
+        import contextlib, csv, io, os, tempfile
+        from automatalab.cli import main
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "sweep.csv")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = main(["sweep", "--random", "3", "--size", "24x24", "--gens", "50",
+                           "--soups", "1", "--csv", path])
+            self.assertEqual(rc, 0)
+            with open(path, newline="") as fh:
+                table = list(csv.reader(fh))
+        self.assertEqual(tuple(table[0]), sweep.COLUMNS)
+        self.assertEqual(len(table), 4)
+        lams = [float(row[1]) for row in table[1:]]
+        self.assertEqual(lams, sorted(lams))
+
+
 if __name__ == "__main__":
     unittest.main()

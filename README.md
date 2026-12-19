@@ -177,6 +177,8 @@ Every rule gets the same seeded soups, so rows differ only by the rule. Without 
 the sweep draws `--random N` rules (seeded by `--rule-seed`) whose tables range from nearly
 empty to nearly full. Exploding rules such as Seeds and B3/S12345 leave one huge active
 region, which shows up as a low classified share and zero objects.
+Add `--csv sweep.csv` to save the table (columns `rule, lambda, objects, diversity, entropy,
+classified, max_period, final_population`) for plotting elsewhere.
 
 
 

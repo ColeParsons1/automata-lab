@@ -4,7 +4,7 @@ from math import comb
 
 from .engine import LifeLikeRule
 
-__all__ = ["langton_lambda", "random_rules", "run_sweep", "COLUMNS"]
+__all__ = ["langton_lambda", "random_rules", "run_sweep", "COLUMNS", "write_csv"]
 
 
 def langton_lambda(rule):
@@ -73,3 +73,13 @@ def run_sweep(rules, width=48, height=48, density=0.35, seed=1, generations=300,
 
 COLUMNS = ("rule", "lambda", "objects", "diversity", "entropy", "classified",
            "max_period", "final_population")
+
+
+def write_csv(path, rows):
+    """Write sweep rows as CSV with a header line (columns in COLUMNS order)."""
+    import csv
+    with open(path, "w", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(COLUMNS)
+        for r in rows:
+            writer.writerow([r[c] for c in COLUMNS])
