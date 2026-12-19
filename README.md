@@ -56,6 +56,8 @@ automata-lab is a small workbench for playing with cellular automata. It can:
 * parse any two-state, outer-totalistic ("Life-like") rule written in B/S notation
   (`B3/S23`, `b36s23`, `23/3`, ...) and run it on a wrapping torus or a dead-bordered grid;
 * run the 4-state **Wireworld** automaton for electron/circuit experiments;
+* run multi-state **Generations** rules (`B2/S/C3` Brian's Brain, Golly's `/2/3` form, up to
+  64 states) where cells that stop surviving pass through dying states before going dead;
 * **census** what is left after random soups settle: every debris object is split out,
   run on an unbounded plane, and classified as a still life, oscillator (with period) or
   spaceship (with period and displacement), with well-known Life objects named;
@@ -71,7 +73,7 @@ repository is viewable straight away.
 | Module | What it does |
 | --- | --- |
 | `automatalab/engine.py` | `Grid` (bytearray cells, torus or bounded), `LifeLikeRule` (B/S rules), `parse_rule`, `run`, unbounded-plane `step_set` |
-| `automatalab/rules.py` | Named rules: Life `B3/S23`, HighLife `B36/S23`, Seeds `B2/S`, Day & Night `B3678/S34678`, 4-state Wireworld |
+| `automatalab/rules.py` | Named rules: Life `B3/S23`, HighLife `B36/S23`, Seeds `B2/S`, Day & Night `B3678/S34678`, 4-state Wireworld, and multi-state Generations rules (`GenerationsRule`, Brian's Brain `B2/S/C3`, Star Wars `B2/S345/C4`) |
 | `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, an RLE writer (`to_rle`), a Wireworld clock circuit |
 | `automatalab/census.py` | Escaping-spaceship capture at the dead border, state-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
 | `automatalab/render.py` | Delta-encoded frames (changed cells only, base-32 varint gaps) embedded as JSON in a self-contained canvas viewer |
@@ -96,12 +98,14 @@ All commands are run from the repository root.
 ```
 $ python3 -m automatalab rules
 Registered rules:
-  Life         B3/S23         2 states  lambda 0.273
-  HighLife     B36/S23        2 states  lambda 0.328
-  Seeds        B2/S           2 states  lambda 0.055
-  Day & Night  B3678/S34678   2 states  lambda 0.500
-  Wireworld    Wireworld      4 states
-Any B/S rule also works, e.g. B36/S23, b2s, 23/3.
+  Life           B3/S23         2 states  lambda 0.273
+  HighLife       B36/S23        2 states  lambda 0.328
+  Seeds          B2/S           2 states  lambda 0.055
+  Day & Night    B3678/S34678   2 states  lambda 0.500
+  Wireworld      Wireworld      4 states
+  Brian's Brain  B2/S/C3        3 states
+  Star Wars      B2/S345/C4     4 states
+Any B/S rule also works, e.g. B36/S23, b2s, 23/3; Generations rules as B2/S/C3 or /2/3.
 Patterns: acorn, beacon, beehive, blinker, block, boat, glider, gosper-gun, loaf, lwss, pentadecathlon, pond, pulsar, r-pentomino, replicator, ship, toad, tub
 ```
 
@@ -287,9 +291,9 @@ structure at rule-space scale:
 * **Throughput**: the bit-parallel step is done (40x, identical
       results); next is a HashLife-style quadtree engine for very large
       grids and long runs
-* Generations-style multi-state rules (`B2/S/C3`, Brian's Brain) and
-  non-totalistic (Hensel) isotropic rules — widening the rule space the
-  census can sweep
+* Non-totalistic (Hensel) isotropic rules, and census support for
+  Generations rules (they run and record already) — widening the rule
+  space the census can sweep
 * Continuous automata (Lenia / SmoothLife) on a float grid.
 * Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
 

@@ -3,7 +3,8 @@
 Generations are embedded as JSON.  To keep files small each frame stores only
 the cells that changed since the previous frame: a run of variable-length
 base-32 gap tokens (index distance to the next changed cell), followed by the
-new state digit for multi-state rules (two-state rules simply toggle).
+new state for multi-state rules as the character ``chr(48 + state)``, so
+up to 64 states fit (two-state rules simply toggle).
 """
 
 import json
@@ -42,7 +43,7 @@ def encode_frames(frames, states=2):
             if cur[i] != prev[i]:
                 parts.append(_varint(i - last - 1))
                 if multi:
-                    parts.append(str(cur[i]))
+                    parts.append(chr(48 + cur[i]))
                 last = i
         out.append("".join(parts))
         prev = cur
@@ -72,7 +73,7 @@ def decode_frames(encoded, n, states=2):
                     break
             pos += v + 1
             if multi:
-                cur[pos] = int(s[i])
+                cur[pos] = ord(s[i]) - 48
                 i += 1
             else:
                 cur[pos] ^= 1

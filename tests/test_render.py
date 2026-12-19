@@ -90,6 +90,14 @@ class EncodingTests(unittest.TestCase):
         dec = render.decode_frames(enc, 96 * 64, 4)
         self.assertEqual([bytes(d) for d in dec], [bytes(f.cells) for f in frames])
 
+    def test_many_state_round_trip(self):
+        rule = parse_rule("B34/S1/C25")
+        frames = run(Grid.random(30, 20, 0.4, seed=8), rule, 40)
+        self.assertGreater(max(max(f.cells) for f in frames), 9)
+        enc = render.encode_frames(frames, rule.states)
+        dec = render.decode_frames(enc, 600, rule.states)
+        self.assertEqual([bytes(d) for d in dec], [bytes(f.cells) for f in frames])
+
     def test_large_gaps(self):
         g = Grid(200, 200)
         g.set(199, 199, 1)

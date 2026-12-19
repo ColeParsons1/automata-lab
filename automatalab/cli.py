@@ -78,7 +78,7 @@ def _resolve_rule(args):
 def _initial_grid(args, rule):
     w, h = args.size
     wrap = not args.bounded
-    if rule.states > 2:
+    if isinstance(rule, _rules.WireworldRule):
         if args.pattern:
             raise ValueError("--pattern needs a two-state rule; %s always runs the "
                              "built-in clock circuit" % rule.name)
@@ -103,7 +103,7 @@ def cmd_rules(args):
     print("Registered rules:")
     for line in _rules.describe():
         print("  " + line)
-    print("Any B/S rule also works, e.g. B36/S23, b2s, 23/3.")
+    print("Any B/S rule also works, e.g. B36/S23, b2s, 23/3; Generations rules as B2/S/C3 or /2/3.")
     print("Patterns: " + ", ".join(sorted(_patterns.PATTERNS)))
     return 0
 

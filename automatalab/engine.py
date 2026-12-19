@@ -318,6 +318,8 @@ class LifeLikeRule(object):
 
 _BS_RE = re.compile(r"^\s*B([0-8]*)\s*/?\s*S([0-8]*)\s*$", re.I)
 _SB_RE = re.compile(r"^\s*S?([0-8]*)\s*/\s*B?([0-8]*)\s*$", re.I)
+_GEN_RE = re.compile(r"^\s*B([0-8]*)\s*/\s*S([0-8]*)\s*/\s*[CG](\d+)\s*$", re.I)
+_GEN_GOLLY_RE = re.compile(r"^\s*([0-8]*)/([0-8]*)/(\d+)\s*$")
 _SB_SPLIT_RE = re.compile(r"^\s*S([0-8]*)\s*/?\s*B([0-8]*)\s*$", re.I)
 
 
@@ -329,6 +331,7 @@ def parse_rule(text):
     * ``B3/S23`` or ``b3s23`` (birth/survival)
     * ``S23/B3`` (survival first, explicit letters)
     * ``23/3`` (classic MCell/Golly survival/birth order)
+    * ``B2/S/C3`` or Golly's ``/2/3`` (Generations: survival/birth/states)
     * a registered rule name such as ``life``, ``highlife`` or ``wireworld``
     """
     if not isinstance(text, str) or not text.strip():
@@ -337,6 +340,13 @@ def parse_rule(text):
     named = _rules.lookup(text)
     if named is not None:
         return named
+    m = _GEN_RE.match(text) or _GEN_GOLLY_RE.match(text)
+    if m:
+        birth, survive = (m.group(1), m.group(2)) if m.re is _GEN_RE else (m.group(2), m.group(1))
+        states = int(m.group(3))
+        if states == 2:
+            return LifeLikeRule(birth, survive)
+        return _rules.GenerationsRule(birth, survive, states)
     m = _BS_RE.match(text)
     if m:
         return LifeLikeRule(m.group(1), m.group(2))

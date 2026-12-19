@@ -1,7 +1,7 @@
 import unittest
 
 from automatalab import Grid, LifeLikeRule, parse_rule, run, step_set
-from automatalab import LIFE, HIGHLIFE, SEEDS, DAY_AND_NIGHT, WIREWORLD
+from automatalab import LIFE, HIGHLIFE, SEEDS, DAY_AND_NIGHT, WIREWORLD, BRIANS_BRAIN, STAR_WARS
 from automatalab import patterns
 
 
@@ -144,6 +144,78 @@ class FastStepTests(unittest.TestCase):
         g = Grid(6, 6, wrap=True, cells=b"\x01" * 36)
         self.assertEqual(parse_rule("B/S8").step(g).population(), 36)
         self.assertEqual(LIFE.step(g).population(), 0)
+
+
+def _reference_generations(grid, rule):
+    w, h, C = grid.width, grid.height, rule.states
+    out = Grid(w, h, grid.wrap)
+    for y in range(h):
+        for x in range(w):
+            n = 0
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    if (dx or dy):
+                        nx, ny = x + dx, y + dy
+                        if grid.wrap:
+                            n += grid.cells[(ny % h) * w + nx % w] == 1
+                        elif 0 <= nx < w and 0 <= ny < h:
+                            n += grid.cells[ny * w + nx] == 1
+            v = grid.cells[y * w + x]
+            if v == 0:
+                nv = 1 if n in rule.birth else 0
+            elif v == 1:
+                nv = 1 if n in rule.survive else 2
+            else:
+                nv = v + 1 if v + 1 < C else 0
+            out.cells[y * w + x] = nv
+    return out
+
+
+class GenerationsTests(unittest.TestCase):
+    def test_parse_forms(self):
+        self.assertIs(parse_rule("brian's brain"), BRIANS_BRAIN)
+        self.assertEqual(parse_rule("B2/S/C3"), BRIANS_BRAIN)
+        self.assertEqual(parse_rule("/2/3"), BRIANS_BRAIN)
+        self.assertEqual(parse_rule("345/2/4"), STAR_WARS)
+        self.assertEqual(parse_rule("B3/S23/C2"), LIFE)
+        self.assertEqual(parse_rule("B2/S345/C4").notation, "B2/S345/C4")
+        for bad in ("B2/S/C1", "B2/S/C99", "B0/S/C3"):
+            with self.assertRaises(ValueError, msg=bad):
+                parse_rule(bad)
+
+    def test_brians_brain_cell_cycle(self):
+        g = Grid.from_cells(8, 8, [(3, 3), (4, 3)])
+        g1 = BRIANS_BRAIN.step(g)
+        self.assertEqual((g1.get(3, 3), g1.get(4, 3)), (2, 2))     # alive -> dying
+        self.assertEqual(g1.population(1), 4)                      # births above and below
+        g2 = BRIANS_BRAIN.step(g1)
+        self.assertEqual((g2.get(3, 3), g2.get(4, 3)), (0, 0))     # dying -> dead
+
+    def test_dying_cells_are_not_reborn(self):
+        g = Grid(5, 5, wrap=False)
+        g.set(2, 2, 2)
+        g.set(1, 1, 1)
+        g.set(3, 1, 1)
+        self.assertEqual(BRIANS_BRAIN.step(g).get(2, 2), 0)
+
+    def test_matches_reference(self):
+        import random
+        rng = random.Random(4)
+        for text in ("B2/S/C3", "B2/S345/C4", "B3/S23/C8", "B34/S1/C25"):
+            rule = parse_rule(text)
+            for wrap in (True, False):
+                g = Grid(19, 13, wrap, bytes(rng.choice([0, 0, 1] + list(range(rule.states)))
+                                             for _ in range(19 * 13)))
+                for _ in range(4):
+                    expect = _reference_generations(g, rule)
+                    g = rule.step(g)
+                    self.assertEqual(g, expect, (text, wrap))
+
+    def test_palette_and_names_cover_every_state(self):
+        r = parse_rule("B2/S/C10")
+        self.assertEqual(len(r.palette), 10)
+        self.assertEqual(len(r.state_names), 10)
+        self.assertEqual(r.state_names[-1], "dying 8")
 
 
 class WireworldTests(unittest.TestCase):
