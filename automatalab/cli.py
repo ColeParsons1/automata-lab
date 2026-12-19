@@ -189,6 +189,10 @@ def cmd_sweep(args):
     if args.csv:
         _sweep.write_csv(args.csv, rows)
         print("wrote %s (%d rows)" % (args.csv, len(rows)))
+    if args.svg:
+        with open(args.svg, "w", encoding="utf-8") as fh:
+            fh.write(_sweep.sweep_svg(rows))
+        print("wrote %s" % args.svg)
     return 0
 
 
@@ -294,6 +298,7 @@ def build_parser():
     w.add_argument("--density", type=_density, default=0.35)
     w.add_argument("--soups", type=_count(1), default=2)
     w.add_argument("--csv", help="also write the table as CSV")
+    w.add_argument("--svg", help="also write an entropy / classified-share vs lambda chart")
     w.set_defaults(func=cmd_sweep)
 
     d = sub.add_parser("demo", help="write the multi-simulation demo viewer")

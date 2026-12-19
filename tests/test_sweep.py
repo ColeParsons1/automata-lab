@@ -73,5 +73,18 @@ class SweepTests(unittest.TestCase):
         self.assertEqual(lams, sorted(lams))
 
 
+    def test_svg_has_two_dots_per_rule_and_parses(self):
+        import xml.dom.minidom
+        rows = [{"rule": "B3/S23", "lambda": 0.273, "objects": 9, "diversity": 4,
+                 "entropy": 1.9, "classified": 1.0, "max_period": 2, "final_population": 50},
+                {"rule": "B2/S", "lambda": 0.055, "objects": 0, "diversity": 0,
+                 "entropy": 0.0, "classified": 0.0, "max_period": 0, "final_population": 900}]
+        doc = xml.dom.minidom.parseString(sweep.sweep_svg(rows))
+        circles = doc.getElementsByTagName("circle")
+        self.assertEqual(len(circles), 4)
+        tips = [c.getElementsByTagName("title")[0].firstChild.data for c in circles]
+        self.assertTrue(tips[0].startswith("B3/S23  lambda 0.273"))
+
+
 if __name__ == "__main__":
     unittest.main()

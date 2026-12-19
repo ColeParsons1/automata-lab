@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60" y="22" font-size="15" font-weight="bold">Census complexity vs Langton's lambda</text>
+<text x="700" y="22" text-anchor="end" fill="#57606a">40 rules</text>
+<rect x="60" y="40" width="640" height="200" fill="none" stroke="#d0d7de"/>
+<line x1="60" x2="700" y1="240.0" y2="240.0" stroke="#eaeef2"/>
+<text x="54" y="244.0" text-anchor="end" fill="#57606a">0.0</text>
+<text x="60.0" y="254" text-anchor="middle" fill="#57606a">0.00</text>
+<line x1="60" x2="700" y1="190.0" y2="190.0" stroke="#eaeef2"/>
+<text x="54" y="194.0" text-anchor="end" fill="#57606a">0.7</text>
+<text x="220.0" y="254" text-anchor="middle" fill="#57606a">0.25</text>
+<line x1="60" x2="700" y1="140.0" y2="140.0" stroke="#eaeef2"/>
+<text x="54" y="144.0" text-anchor="end" fill="#57606a">1.5</text>
+<text x="380.0" y="254" text-anchor="middle" fill="#57606a">0.50</text>
+<line x1="60" x2="700" y1="90.0" y2="90.0" stroke="#eaeef2"/>
+<text x="54" y="94.0" text-anchor="end" fill="#57606a">2.2</text>
+<text x="540.0" y="254" text-anchor="middle" fill="#57606a">0.75</text>
+<line x1="60" x2="700" y1="40.0" y2="40.0" stroke="#eaeef2"/>
+<text x="54" y="44.0" text-anchor="end" fill="#57606a">3.0</text>
+<text x="700.0" y="254" text-anchor="middle" fill="#57606a">1.00</text>
+<text x="66" y="54" fill="#24292f">entropy (bits)</text>
+<circle cx="60.0" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B/S  lambda 0.000  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="71.3" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B8/S1  lambda 0.018  objects 6  kinds 1  entropy 0.00  classified 100%</title></circle>
+<circle cx="131.2" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B/S38  lambda 0.111  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="177.5" cy="40.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B68/S013  lambda 0.184  objects 29  kinds 10  entropy 2.99  classified 100%</title></circle>
+<circle cx="192.5" cy="200.5" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B47/S2  lambda 0.207  objects 7  kinds 2  entropy 0.59  classified 100%</title></circle>
+<circle cx="202.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B16/S14  lambda 0.223  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="220.0" cy="116.8" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B8/S0246  lambda 0.250  objects 44  kinds 6  entropy 1.84  classified 100%</title></circle>
+<circle cx="227.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B57/S4  lambda 0.262  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="243.7" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12678/S01378  lambda 0.287  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="246.2" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B2368/S67  lambda 0.291  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="277.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12567/S01278  lambda 0.340  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="290.0" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B26/S1357  lambda 0.359  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="301.3" cy="140.2" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B8/S0245678  lambda 0.377  objects 42  kinds 5  entropy 1.49  classified 100%</title></circle>
+<circle cx="320.0" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1278/S12348  lambda 0.406  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="332.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B23/S457  lambda 0.426  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="342.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B134/S136  lambda 0.441  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="342.5" cy="190.3" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B45/S0468  lambda 0.441  objects 26  kinds 3  entropy 0.74  classified 100%</title></circle>
+<circle cx="378.7" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B25678/S134  lambda 0.498  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="406.2" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1248/S023568  lambda 0.541  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="436.3" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B134678/S0123678  lambda 0.588  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="452.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B147/S01345678  lambda 0.613  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="468.8" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B14567/S012357  lambda 0.639  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="470.0" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B125678/S0124567  lambda 0.641  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="477.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B4578/S1234678  lambda 0.652  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="483.7" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12356/S12348  lambda 0.662  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="506.3" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B135678/S01245678  lambda 0.697  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="510.0" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B3568/S034567  lambda 0.703  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="576.2" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12345678/S0123578  lambda 0.807  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="582.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12456/S01234578  lambda 0.816  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="598.8" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12345678/S12356  lambda 0.842  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="601.2" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B235678/S012345678  lambda 0.846  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="607.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B2345678/S34578  lambda 0.856  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="628.8" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1234678/S012345678  lambda 0.889  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="653.7" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1345678/S01234568  lambda 0.928  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="662.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1234567/S01345678  lambda 0.941  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="663.8" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12345678/S01234578  lambda 0.943  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="678.8" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12345678/S0234568  lambda 0.967  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="687.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B1234568/S12345678  lambda 0.981  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="687.5" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B2345678/S01234567  lambda 0.981  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="698.7" cy="240.0" r="4" fill="#2f81f7" fill-opacity="0.75"><title>B12345678/S012345678  lambda 0.998  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<rect x="60" y="290" width="640" height="200" fill="none" stroke="#d0d7de"/>
+<line x1="60" x2="700" y1="490.0" y2="490.0" stroke="#eaeef2"/>
+<text x="54" y="494.0" text-anchor="end" fill="#57606a">0.00</text>
+<text x="60.0" y="504" text-anchor="middle" fill="#57606a">0.00</text>
+<line x1="60" x2="700" y1="440.0" y2="440.0" stroke="#eaeef2"/>
+<text x="54" y="444.0" text-anchor="end" fill="#57606a">0.25</text>
+<text x="220.0" y="504" text-anchor="middle" fill="#57606a">0.25</text>
+<line x1="60" x2="700" y1="390.0" y2="390.0" stroke="#eaeef2"/>
+<text x="54" y="394.0" text-anchor="end" fill="#57606a">0.50</text>
+<text x="380.0" y="504" text-anchor="middle" fill="#57606a">0.50</text>
+<line x1="60" x2="700" y1="340.0" y2="340.0" stroke="#eaeef2"/>
+<text x="54" y="344.0" text-anchor="end" fill="#57606a">0.75</text>
+<text x="540.0" y="504" text-anchor="middle" fill="#57606a">0.75</text>
+<line x1="60" x2="700" y1="290.0" y2="290.0" stroke="#eaeef2"/>
+<text x="54" y="294.0" text-anchor="end" fill="#57606a">1.00</text>
+<text x="700.0" y="504" text-anchor="middle" fill="#57606a">1.00</text>
+<text x="66" y="304" fill="#24292f">classified share</text>
+<circle cx="60.0" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B/S  lambda 0.000  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="71.3" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B8/S1  lambda 0.018  objects 6  kinds 1  entropy 0.00  classified 100%</title></circle>
+<circle cx="131.2" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B/S38  lambda 0.111  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="177.5" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B68/S013  lambda 0.184  objects 29  kinds 10  entropy 2.99  classified 100%</title></circle>
+<circle cx="192.5" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B47/S2  lambda 0.207  objects 7  kinds 2  entropy 0.59  classified 100%</title></circle>
+<circle cx="202.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B16/S14  lambda 0.223  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="220.0" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B8/S0246  lambda 0.250  objects 44  kinds 6  entropy 1.84  classified 100%</title></circle>
+<circle cx="227.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B57/S4  lambda 0.262  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="243.7" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12678/S01378  lambda 0.287  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="246.2" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B2368/S67  lambda 0.291  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="277.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12567/S01278  lambda 0.340  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="290.0" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B26/S1357  lambda 0.359  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="301.3" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B8/S0245678  lambda 0.377  objects 42  kinds 5  entropy 1.49  classified 100%</title></circle>
+<circle cx="320.0" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1278/S12348  lambda 0.406  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="332.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B23/S457  lambda 0.426  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="342.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B134/S136  lambda 0.441  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="342.5" cy="290.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B45/S0468  lambda 0.441  objects 26  kinds 3  entropy 0.74  classified 100%</title></circle>
+<circle cx="378.7" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B25678/S134  lambda 0.498  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="406.2" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1248/S023568  lambda 0.541  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="436.3" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B134678/S0123678  lambda 0.588  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="452.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B147/S01345678  lambda 0.613  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="468.8" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B14567/S012357  lambda 0.639  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="470.0" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B125678/S0124567  lambda 0.641  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="477.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B4578/S1234678  lambda 0.652  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="483.7" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12356/S12348  lambda 0.662  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="506.3" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B135678/S01245678  lambda 0.697  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="510.0" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B3568/S034567  lambda 0.703  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="576.2" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12345678/S0123578  lambda 0.807  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="582.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12456/S01234578  lambda 0.816  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="598.8" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12345678/S12356  lambda 0.842  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="601.2" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B235678/S012345678  lambda 0.846  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="607.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B2345678/S34578  lambda 0.856  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="628.8" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1234678/S012345678  lambda 0.889  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="653.7" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1345678/S01234568  lambda 0.928  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="662.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1234567/S01345678  lambda 0.941  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="663.8" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12345678/S01234578  lambda 0.943  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="678.8" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12345678/S0234568  lambda 0.967  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="687.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B1234568/S12345678  lambda 0.981  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="687.5" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B2345678/S01234567  lambda 0.981  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<circle cx="698.7" cy="490.0" r="4" fill="#3fb950" fill-opacity="0.75"><title>B12345678/S012345678  lambda 0.998  objects 0  kinds 0  entropy 0.00  classified 0%</title></circle>
+<text x="380" y="530" text-anchor="middle" fill="#24292f">Langton's lambda</text>
+</svg>

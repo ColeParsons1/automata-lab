@@ -41,8 +41,13 @@ python3 -m unittest discover -s tests -v
 The bar for future work: reproduce the complexity-vs-Langton's-lambda
 curve across a rule sweep — census statistics (object count, diversity,
 period distribution) must trace the classic low/high-lambda trough as
-lambda varies. That sweep is not built yet; it is the roadmap's headline
-milestone.
+lambda varies. The sweep itself now exists (`python3 -m automatalab
+sweep`, committed chart below): in a 40-rule seeded sample every rule
+with structured debris has lambda below 0.45, and every rule above 0.5
+ends as one unclassifiable active region. Sampling densely enough to
+resolve the transition is the next milestone.
+
+![entropy and classified share against lambda for 40 random rules](sweep.svg)
 
 ## Overview
 
@@ -177,7 +182,9 @@ Every rule gets the same seeded soups, so rows differ only by the rule. Without 
 the sweep draws `--random N` rules (seeded by `--rule-seed`) whose tables range from nearly
 empty to nearly full. Exploding rules such as Seeds and B3/S12345 leave one huge active
 region, which shows up as a low classified share and zero objects.
-Add `--csv sweep.csv` to save the table (columns `rule, lambda, objects, diversity, entropy,
+`--svg sweep.svg` draws the chart committed as [`sweep.svg`](sweep.svg), made with
+`python3 -m automatalab sweep --random 40 --rule-seed 2 --svg sweep.svg` (7.8 s); hover a dot
+for its rule. Add `--csv sweep.csv` to save the table (columns `rule, lambda, objects, diversity, entropy,
 classified, max_period, final_population`) for plotting elsewhere.
 
 
