@@ -103,6 +103,17 @@ class ComponentTests(unittest.TestCase):
         self.assertGreater(sum(t1.values()), 0)
 
 
+class SoupShapeTests(unittest.TestCase):
+    def test_wide_short_grid_still_gets_a_soup(self):
+        # the soup margin used to be width // 4 on both axes, which left no rows here
+        tally, stats = census.soup_census(LIFE, 96, 16, 0.35, seed=1, generations=0)
+        self.assertGreater(stats["final_population"], 80)  # ~0.35 of 48x8
+
+    def test_soup_stays_in_the_middle_half(self):
+        tally, stats = census.soup_census(LIFE, 16, 96, 1.0, seed=1, generations=0)
+        self.assertEqual(stats["final_population"], 8 * 48)
+
+
 class ComplexityTests(unittest.TestCase):
     def test_metrics_from_tally(self):
         from collections import Counter

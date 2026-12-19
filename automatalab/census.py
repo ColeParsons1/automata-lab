@@ -223,9 +223,9 @@ def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600
     final_pop = 0
     for _ in range(soups):
         s = rng.randrange(1 << 30)
-        margin = width // 4
+        mx, my = width // 4, height // 4
         grid = Grid.random(width, height, density, seed=s, wrap=False,
-                           region=(margin, margin, width - 2 * margin, height - 2 * margin))
+                           region=(mx, my, width - 2 * mx, height - 2 * my))
         for _ in range(generations):
             grid = rule.step(grid)
         live = grid.live_cells()
