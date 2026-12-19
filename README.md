@@ -70,6 +70,7 @@ repository is viewable straight away.
 | `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, a Wireworld clock circuit |
 | `automatalab/census.py` | State-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
 | `automatalab/render.py` | Delta-encoded frames (changed cells only, base-32 varint gaps) embedded as JSON in a self-contained canvas viewer |
+| `automatalab/sweep.py` | Langton's lambda for B/S rules (fraction of the 512 neighbourhood configurations that end alive) |
 | `automatalab/cli.py` | `rules`, `run`, `census`, `classify`, `demo` subcommands |
 
 Notes on the data format: each frame in `viewer.html` stores only the cells that changed
@@ -90,14 +91,18 @@ All commands are run from the repository root.
 ```
 $ python3 -m automatalab rules
 Registered rules:
-  Life         B3/S23         2 states
-  HighLife     B36/S23        2 states
-  Seeds        B2/S           2 states
-  Day & Night  B3678/S34678   2 states
+  Life         B3/S23         2 states  lambda 0.273
+  HighLife     B36/S23        2 states  lambda 0.328
+  Seeds        B2/S           2 states  lambda 0.055
+  Day & Night  B3678/S34678   2 states  lambda 0.500
   Wireworld    Wireworld      4 states
 Any B/S rule also works, e.g. B36/S23, b2s, 23/3.
 Patterns: acorn, beacon, beehive, blinker, block, boat, glider, gosper-gun, loaf, lwss, pentadecathlon, pond, pulsar, r-pentomino, replicator, ship, toad, tub
 ```
+
+`lambda` is Langton's lambda: a dead cell with k live neighbours is born when k is in B and
+a live one survives when k is in S, each count covering C(8, k) of the 512 neighbourhood
+configurations, so Life scores (56 + 28 + 56) / 512.
 
 ### Classify a pattern
 

@@ -86,7 +86,9 @@ def describe():
     for rule in REGISTRY.values():
         if rule not in seen:
             seen.append(rule)
+    from .sweep import langton_lambda
     lines = []
     for rule in seen:
-        lines.append("%-12s %-14s %d states" % (rule.name, rule.notation, rule.states))
+        lam = ("lambda %.3f" % langton_lambda(rule)) if isinstance(rule, LifeLikeRule) else ""
+        lines.append(("%-12s %-14s %d states  %s" % (rule.name, rule.notation, rule.states, lam)).rstrip())
     return lines
