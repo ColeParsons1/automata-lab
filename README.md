@@ -73,7 +73,7 @@ repository is viewable straight away.
 | `automatalab/engine.py` | `Grid` (bytearray cells, torus or bounded), `LifeLikeRule` (B/S rules), `parse_rule`, `run`, unbounded-plane `step_set` |
 | `automatalab/rules.py` | Named rules: Life `B3/S23`, HighLife `B36/S23`, Seeds `B2/S`, Day & Night `B3678/S34678`, 4-state Wireworld |
 | `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, a Wireworld clock circuit |
-| `automatalab/census.py` | State-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
+| `automatalab/census.py` | Escaping-spaceship capture at the dead border, state-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
 | `automatalab/render.py` | Delta-encoded frames (changed cells only, base-32 varint gaps) embedded as JSON in a self-contained canvas viewer |
 | `automatalab/sweep.py` | Langton's lambda for B/S rules, seeded random rule samples, and `run_sweep` (one census per rule, sorted by lambda) |
 | `automatalab/cli.py` | `rules`, `run`, `census`, `classify`, `sweep`, `demo` subcommands |
@@ -137,15 +137,16 @@ pattern that does not fit the grid is refused rather than wrapped.
 
 ```
 $ python3 -m automatalab census --rule B3/S23 --size 64x64 --soups 4 --seed 1
-census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (0.5s)
-final live cells: 563
-by kind: died=1, oscillator=19, still life=61, unknown=2
-complexity: 80 objects, 12 distinct, entropy 2.61 bits, 96% classified, longest period 2
-  block                       29
+census: rule B3/S23, 4 soup(s) of 64x64 at density 0.35, 600 generations (0.8s)
+final live cells: 547  spaceships caught leaving: 4
+by kind: died=1, oscillator=19, spaceship=4, still life=57, unknown=2
+complexity: 80 objects, 13 distinct, entropy 2.82 bits, 96% classified, longest period 4
+  block                       25
   beehive                     19
   loaf                        10
   blinker                      9
   P2 oscillator (12 cells)     5
+  glider                       4
   unknown                      2
   P2 oscillator (55 cells)     2
   boat                         1
@@ -159,7 +160,13 @@ complexity: 80 objects, 12 distinct, entropy 2.61 bits, 96% classified, longest 
 
 The complexity line is what rule sweeps compare: classified objects, distinct labels,
 Shannon entropy of the label distribution, the share of objects that settled into a known
-kind, and the longest period found. Objects closer than two cells are grouped, so pairs of blinkers show up as larger P2
+kind, and the longest period found.
+
+Soups run on a dead-bordered grid, and a glider that reaches a dead border turns into a
+block. Every 16 generations the census therefore looks for small objects in the outer 12
+cells that classify as spaceships heading outwards, records them and removes them before
+they hit the wall: the 4 gliders above were caught this way. `--no-escape` turns this off.
+Objects closer than two cells are grouped, so pairs of blinkers show up as larger P2
 oscillators; "unknown" means the object had not repeated within 256 generations (for
 example a still-active region or escaping gliders).
 
@@ -167,10 +174,10 @@ example a still-active region or escaping gliders).
 
 ```
 $ python3 -m automatalab sweep --rules life,highlife,seeds,daynight,B36/S125,B3/S12345,B368/S245
-sweep: 7 rule(s), 2 soup(s) of 48x48 each, 300 generations (3.1s)
+sweep: 7 rule(s), 2 soup(s) of 48x48 each, 300 generations (4.6s)
 rule                 lambda objects kinds entropy class% maxP   final
 B2/S                  0.055       3     1    0.00     12    2     935
-B3/S23                0.273      15     6    2.10    100    2      91
+B3/S23                0.273      17     8    2.60    100    4      93
 B36/S23               0.328      13     5    2.10     87    2     119
 B36/S125              0.344      16     5    1.88     89    0     235
 B368/S245             0.467       3     3    1.58    100    4      13
@@ -183,7 +190,7 @@ the sweep draws `--random N` rules (seeded by `--rule-seed`) whose tables range 
 empty to nearly full. Exploding rules such as Seeds and B3/S12345 leave one huge active
 region, which shows up as a low classified share and zero objects.
 `--svg sweep.svg` draws the chart committed as [`sweep.svg`](sweep.svg), made with
-`python3 -m automatalab sweep --random 40 --rule-seed 2 --svg sweep.svg` (7.8 s); hover a dot
+`python3 -m automatalab sweep --random 40 --rule-seed 2 --svg sweep.svg` (13.5 s); hover a dot
 for its rule. Add `--csv sweep.csv` to save the table (columns `rule, lambda, objects, diversity, entropy,
 classified, max_period, final_population`) for plotting elsewhere.
 
@@ -252,9 +259,9 @@ structure at rule-space scale:
       lambda, run seeded soup censuses, and plot census complexity
       (object diversity, period distribution) against lambda — the
       headline target is reproducing the classic complexity curve
-* **Census coverage**: raise the share of objects classified (kill the
-      `unknown` bucket) via longer detection windows and
-      escaping-spaceship tracking at the grid border
+* **Census coverage**: escaping spaceships are now caught at the border;
+      next, raise the share of objects classified (kill the `unknown`
+      bucket) via longer detection windows
 * **Automatic spaceship search**: sweep rules and let census-based
       detection report every distinct (period, displacement) spaceship
       the sweep discovers

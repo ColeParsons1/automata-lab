@@ -136,10 +136,12 @@ def cmd_census(args):
     rule = args.rule or _rules.LIFE
     w, h = args.size
     t0 = time.time()
-    tally, stats = _census.soup_census(rule, w, h, args.density, args.seed, args.gens, args.soups)
+    tally, stats = _census.soup_census(rule, w, h, args.density, args.seed, args.gens, args.soups,
+                                       escape=not args.no_escape)
     print("census: rule %s, %d soup(s) of %dx%d at density %.2f, %d generations (%.1fs)" % (
         rule.notation, args.soups, w, h, args.density, args.gens, time.time() - t0))
-    print("final live cells: %d" % stats["final_population"])
+    print("final live cells: %d  spaceships caught leaving: %d" % (
+        stats["final_population"], stats["escaped"]))
     print("by kind: " + ", ".join("%s=%d" % kv for kv in sorted(stats["kinds"].items())))
     cx = _census.complexity(tally, stats)
     print("complexity: %d objects, %d distinct, entropy %.2f bits, %.0f%% classified, "
@@ -277,6 +279,8 @@ def build_parser():
     c.add_argument("--seed", type=int, default=1)
     c.add_argument("--density", type=_density, default=0.35)
     c.add_argument("--soups", type=_count(1), default=4)
+    c.add_argument("--no-escape", action="store_true",
+                   help="let spaceships crash into the border instead of catching them")
     c.set_defaults(func=cmd_census)
 
     k = sub.add_parser("classify", help="classify a named pattern")

@@ -23,6 +23,7 @@ __all__ = [
     "soup_census",
     "known_name",
     "complexity",
+    "census_grid",
 ]
 
 
@@ -207,12 +208,83 @@ def components(cells, gap=2):
     return groups
 
 
+def _harvest_escapees(grid, rule, band, record, cache, max_cells=60):
+    """Remove spaceships flying out through the dead border and record them.
+
+    Only objects lying wholly in the outer ``band`` cells (and at least two
+    cells clear of the band's inner edge, so nothing inside can touch them)
+    are considered, and objects over ``max_cells`` are skipped (soup-born
+    spaceships are small; big edge blobs are chaos).  An object is harvested when it classifies as a spaceship
+    whose displacement points towards the nearest edge.
+    """
+    w, h = grid.width, grid.height
+
+    def depth(x, y):
+        return min(x, y, w - 1 - x, h - 1 - y)
+
+    edge = [(x, y) for (x, y) in grid.live_cells() if depth(x, y) < band]
+    for comp in components(edge):
+        if len(comp) > max_cells or max(depth(x, y) for x, y in comp) >= band - 2:
+            continue
+        shape = normalize(comp)[0]
+        c = cache.get(shape)
+        if c is None:
+            c = cache[shape] = classify(comp, rule, max_generations=64,
+                                        max_population=4 * max_cells)
+        if c.kind != "spaceship":
+            continue
+        cx = sum(x for x, _ in comp) / float(len(comp))
+        cy = sum(y for _, y in comp) / float(len(comp))
+        dx, dy = c.displacement
+        outward = (dx < 0 and cx < band) or (dx > 0 and cx >= w - band) or \
+                  (dy < 0 and cy < band) or (dy > 0 and cy >= h - band)
+        if not outward:
+            continue
+        for x, y in comp:
+            grid.cells[y * w + x] = 0
+        record(c)
+
+
+def census_grid(grid, rule, generations, escape=True, band=12, every=16):
+    """Run ``grid`` (dead-bordered) and census what is left.
+
+    With ``escape`` on, every ``every`` generations spaceships leaving through
+    the border are classified and removed before the wall can wreck them
+    (a glider hitting a dead border otherwise turns into a block).
+    Returns ``(tally, kinds, periods, escaped, final_live_cells)``.
+    """
+    tally, kinds, periods = Counter(), Counter(), Counter()
+    escaped = [0]
+
+    def record(c):
+        tally[c.label()] += 1
+        kinds[c.kind] += 1
+        if c.kind in ("oscillator", "spaceship"):
+            periods[c.period] += 1
+
+    def record_escape(c):
+        escaped[0] += 1
+        record(c)
+
+    cache = {}     # classification is translation invariant, so memoise by shape
+    use_escape = escape and not grid.wrap and min(grid.width, grid.height) > 2 * band
+    for gen in range(1, generations + 1):
+        grid = rule.step(grid)
+        if use_escape and gen % every == 0:
+            _harvest_escapees(grid, rule, band, record_escape, cache)
+    live = grid.live_cells()
+    for comp in components(live):
+        record(classify(comp, rule))
+    return tally, kinds, periods, escaped[0], live
+
+
 def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600,
-                soups=1):
+                soups=1, escape=True):
     """Run random soups on a dead-bordered grid and census the debris.
 
     Returns ``(Counter(label -> count), stats)`` where ``stats`` holds totals
-    by kind and the final generation's population.
+    by kind, oscillator/spaceship periods, the number of spaceships caught
+    escaping through the border, and the final generation's population.
     """
     if not isinstance(rule, LifeLikeRule):
         raise TypeError("soup census needs a two-state life-like rule")
@@ -221,23 +293,20 @@ def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600
     kinds = Counter()
     periods = Counter()
     final_pop = 0
+    escaped = 0
     for _ in range(soups):
         s = rng.randrange(1 << 30)
         mx, my = width // 4, height // 4
         grid = Grid.random(width, height, density, seed=s, wrap=False,
                            region=(mx, my, width - 2 * mx, height - 2 * my))
-        for _ in range(generations):
-            grid = rule.step(grid)
-        live = grid.live_cells()
+        t, k, p, e, live = census_grid(grid, rule, generations, escape=escape)
+        tally.update(t)
+        kinds.update(k)
+        periods.update(p)
+        escaped += e
         final_pop += len(live)
-        for comp in components(live):
-            c = classify(comp, rule)
-            tally[c.label()] += 1
-            kinds[c.kind] += 1
-            if c.kind in ("oscillator", "spaceship"):
-                periods[c.period] += 1
     stats = {"kinds": dict(kinds), "final_population": final_pop, "soups": soups,
-             "periods": dict(periods)}
+             "periods": dict(periods), "escaped": escaped}
     return tally, stats
 
 
