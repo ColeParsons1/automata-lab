@@ -182,12 +182,17 @@ def cmd_sweep(args):
     rows = _sweep.run_sweep(rules, w, h, args.density, args.seed, args.gens, args.soups)
     print("sweep: %d rule(s), %d soup(s) of %dx%d each, %d generations (%.1fs)" % (
         len(rows), args.soups, w, h, args.gens, time.time() - t0))
-    print("%-20s %6s %7s %5s %7s %6s %4s %7s" % (
-        "rule", "lambda", "objects", "kinds", "entropy", "class%", "maxP", "final"))
+    print("%-20s %6s %7s %5s %7s %6s %4s %7s %5s" % (
+        "rule", "lambda", "objects", "kinds", "entropy", "class%", "maxP", "final", "ships"))
     for r in rows:
-        print("%-20s %6.3f %7d %5d %7.2f %6.0f %4d %7d" % (
+        print("%-20s %6.3f %7d %5d %7.2f %6.0f %4d %7d %5d" % (
             r["rule"], r["lambda"], r["objects"], r["diversity"], r["entropy"],
-            100 * r["classified"], r["max_period"], r["final_population"]))
+            100 * r["classified"], r["max_period"], r["final_population"], len(r["ships"])))
+    found = [r for r in rows if r["ships"]]
+    if found:
+        print("spaceships found:")
+        for r in found:
+            print("  %-18s %s" % (r["rule"], ", ".join(r["ships"])))
     if args.csv:
         _sweep.write_csv(args.csv, rows)
         print("wrote %s (%d rows)" % (args.csv, len(rows)))

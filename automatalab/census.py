@@ -251,16 +251,20 @@ def census_grid(grid, rule, generations, escape=True, band=12, every=16):
     With ``escape`` on, every ``every`` generations spaceships leaving through
     the border are classified and removed before the wall can wreck them
     (a glider hitting a dead border otherwise turns into a block).
-    Returns ``(tally, kinds, periods, escaped, final_live_cells)``.
+    Returns ``(tally, kinds, periods, escaped, ships, final_live_cells)`` where
+    ``ships`` maps each spaceship label seen to ``(period, speed)``.
     """
     tally, kinds, periods = Counter(), Counter(), Counter()
     escaped = [0]
+    ships = {}
 
     def record(c):
         tally[c.label()] += 1
         kinds[c.kind] += 1
         if c.kind in ("oscillator", "spaceship"):
             periods[c.period] += 1
+        if c.kind == "spaceship":
+            ships[c.label()] = (c.period, c.speed())
 
     def record_escape(c):
         escaped[0] += 1
@@ -275,7 +279,7 @@ def census_grid(grid, rule, generations, escape=True, band=12, every=16):
     live = grid.live_cells()
     for comp in components(live):
         record(classify(comp, rule))
-    return tally, kinds, periods, escaped[0], live
+    return tally, kinds, periods, escaped[0], ships, live
 
 
 def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600,
@@ -294,19 +298,21 @@ def soup_census(rule, width=64, height=64, density=0.35, seed=1, generations=600
     periods = Counter()
     final_pop = 0
     escaped = 0
+    ships = {}
     for _ in range(soups):
         s = rng.randrange(1 << 30)
         mx, my = width // 4, height // 4
         grid = Grid.random(width, height, density, seed=s, wrap=False,
                            region=(mx, my, width - 2 * mx, height - 2 * my))
-        t, k, p, e, live = census_grid(grid, rule, generations, escape=escape)
+        t, k, p, e, sh, live = census_grid(grid, rule, generations, escape=escape)
+        ships.update(sh)
         tally.update(t)
         kinds.update(k)
         periods.update(p)
         escaped += e
         final_pop += len(live)
     stats = {"kinds": dict(kinds), "final_population": final_pop, "soups": soups,
-             "periods": dict(periods), "escaped": escaped}
+             "periods": dict(periods), "escaped": escaped, "ships": ships}
     return tally, stats
 
 

@@ -174,25 +174,29 @@ example a still-active region or escaping gliders).
 
 ```
 $ python3 -m automatalab sweep --rules life,highlife,seeds,daynight,B36/S125,B3/S12345,B368/S245
-sweep: 7 rule(s), 2 soup(s) of 48x48 each, 300 generations (4.6s)
-rule                 lambda objects kinds entropy class% maxP   final
-B2/S                  0.055       3     1    0.00     12    2     935
-B3/S23                0.273      17     8    2.60    100    4      93
-B36/S23               0.328      13     5    2.10     87    2     119
-B36/S125              0.344      16     5    1.88     89    0     235
-B368/S245             0.467       3     3    1.58    100    4      13
-B3678/S34678          0.500       4     4    2.00    100   16      25
-B3/S12345             0.535       0     0    0.00      0    0    2263
+sweep: 7 rule(s), 2 soup(s) of 48x48 each, 300 generations (4.8s)
+rule                 lambda objects kinds entropy class% maxP   final ships
+B2/S                  0.055       3     1    0.00     12    2     935     0
+B3/S23                0.273      17     8    2.60    100    4      93     1
+B36/S23               0.328      13     5    2.10     87    2     119     0
+B36/S125              0.344      16     5    1.88     89    0     235     0
+B368/S245             0.467       3     3    1.58    100    4      13     0
+B3678/S34678          0.500       4     4    2.00    100   16      25     0
+B3/S12345             0.535       0     0    0.00      0    0    2263     0
+spaceships found:
+  B3/S23             glider
 ```
 
 Every rule gets the same seeded soups, so rows differ only by the rule. Without `--rules`
 the sweep draws `--random N` rules (seeded by `--rule-seed`) whose tables range from nearly
 empty to nearly full. Exploding rules such as Seeds and B3/S12345 leave one huge active
 region, which shows up as a low classified share and zero objects.
+The `ships` column counts distinct spaceships, listed by name or speed below the table;
+`--random 60 --rule-seed 7 --soups 3` turns up c-speed 4-cell ships in B2/S7 and B27/S58.
 `--svg sweep.svg` draws the chart committed as [`sweep.svg`](sweep.svg), made with
 `python3 -m automatalab sweep --random 40 --rule-seed 2 --svg sweep.svg` (13.5 s); hover a dot
 for its rule. Add `--csv sweep.csv` to save the table (columns `rule, lambda, objects, diversity, entropy,
-classified, max_period, final_population`) for plotting elsewhere.
+classified, max_period, final_population, ships`; ships are `;`-separated) for plotting elsewhere.
 
 
 
@@ -262,17 +266,15 @@ structure at rule-space scale:
 * **Census coverage**: escaping spaceships are now caught at the border;
       next, raise the share of objects classified (kill the `unknown`
       bucket) via longer detection windows
-* **Automatic spaceship search**: sweep rules and let census-based
-      detection report every distinct (period, displacement) spaceship
-      the sweep discovers
+* **Automatic spaceship search**: sweeps already list every distinct
+      spaceship their censuses meet; next, dedicated search soups
+      (small, sparse, many seeds) to find rarer ships per rule
 * **Throughput**: the bit-parallel step is done (40x, identical
       results); next is a HashLife-style quadtree engine for very large
       grids and long runs
 * Generations-style multi-state rules (`B2/S/C3`, Brian's Brain) and
   non-totalistic (Hensel) isotropic rules — widening the rule space the
   census can sweep
-* Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
-* Automatic spaceship search (lifelike rule sweeps with census-based detection).
 * Continuous automata (Lenia / SmoothLife) on a float grid.
 * Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
 

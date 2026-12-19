@@ -50,8 +50,8 @@ def run_sweep(rules, width=48, height=48, density=0.35, seed=1, generations=300,
     """Census every rule and return one row per rule, sorted by lambda.
 
     Each row holds ``rule`` (notation), ``lambda``, the census complexity
-    fields (objects, diversity, entropy, classified, max_period) and
-    ``final_population``.  The same soup seeds are used for every rule, so
+    fields (objects, diversity, entropy, classified, max_period),
+    ``final_population`` and ``ships`` (sorted distinct spaceship labels).  The same soup seeds are used for every rule, so
     rows differ only by the rule.
     """
     from . import census
@@ -66,13 +66,14 @@ def run_sweep(rules, width=48, height=48, density=0.35, seed=1, generations=300,
         row = {"rule": rule.notation, "lambda": round(langton_lambda(rule), 4)}
         row.update(census.complexity(tally, stats))
         row["final_population"] = stats["final_population"]
+        row["ships"] = sorted(stats["ships"])
         rows.append(row)
     rows.sort(key=lambda r: (r["lambda"], r["rule"]))
     return rows
 
 
 COLUMNS = ("rule", "lambda", "objects", "diversity", "entropy", "classified",
-           "max_period", "final_population")
+           "max_period", "final_population", "ships")
 
 
 def write_csv(path, rows):
@@ -82,7 +83,7 @@ def write_csv(path, rows):
         writer = csv.writer(fh)
         writer.writerow(COLUMNS)
         for r in rows:
-            writer.writerow([r[c] for c in COLUMNS])
+            writer.writerow([";".join(r[c]) if c == "ships" else r[c] for c in COLUMNS])
 
 
 def _esc(text):

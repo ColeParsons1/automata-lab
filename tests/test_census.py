@@ -122,21 +122,22 @@ class EscapeTests(unittest.TestCase):
         return g
 
     def test_glider_is_caught_before_the_wall(self):
-        tally, kinds, periods, escaped, live = census.census_grid(self.grid(), LIFE, 200)
+        tally, kinds, periods, escaped, ships, live = census.census_grid(self.grid(), LIFE, 200)
+        self.assertEqual(ships, {"glider": (4, "c/4")})
         self.assertEqual(dict(tally), {"glider": 1, "block": 1})
         self.assertEqual(escaped, 1)
         self.assertEqual(periods, {4: 1})
         self.assertEqual(len(live), 4)
 
     def test_without_escape_the_wall_turns_it_into_a_block(self):
-        tally, _, _, escaped, _ = census.census_grid(self.grid(), LIFE, 200, escape=False)
+        tally, _, _, escaped, _, _ = census.census_grid(self.grid(), LIFE, 200, escape=False)
         self.assertEqual(dict(tally), {"block": 2})
         self.assertEqual(escaped, 0)
 
     def test_inbound_ship_is_left_alone(self):
         # glider flying from the corner towards the centre must not be harvested
         g = Grid.from_cells(48, 48, patterns.get("glider"), wrap=False, offset=(3, 3))
-        tally, _, _, escaped, live = census.census_grid(g, LIFE, 16)
+        tally, _, _, escaped, _, live = census.census_grid(g, LIFE, 16)
         self.assertEqual(escaped, 0)
         self.assertEqual(len(live), 5)
 
@@ -144,6 +145,7 @@ class EscapeTests(unittest.TestCase):
         _, stats = census.soup_census(LIFE, 64, 64, 0.35, seed=1, generations=600, soups=4)
         self.assertGreater(stats["escaped"], 0)
         self.assertGreaterEqual(stats["kinds"]["spaceship"], stats["escaped"])
+        self.assertEqual(stats["ships"], {"glider": (4, "c/4")})
 
 
 class ComplexityTests(unittest.TestCase):
