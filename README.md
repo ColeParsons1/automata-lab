@@ -65,7 +65,7 @@ automata-lab is a small workbench for playing with cellular automata. It can:
   canvas with play/pause/step, a scrubber, speed control, a population sparkline, a state
   legend and the census table.
 
-A pre-built [`viewer.html`](viewer.html) with six recorded simulations is committed, so the
+A pre-built [`viewer.html`](viewer.html) with seven recorded simulations is committed, so the
 repository is viewable straight away.
 
 ## Features implemented
@@ -82,7 +82,7 @@ repository is viewable straight away.
 
 Notes on the data format: each frame in `viewer.html` stores only the cells that changed
 since the previous frame, so a 500-generation 128x96 Life run costs well under 1 MB. The
-committed viewer with six simulations is about 690 KB.
+committed viewer with seven simulations is about 785 KB.
 
 ## Requirements
 
@@ -226,8 +226,9 @@ $ python3 -m automatalab demo --out viewer.html
   HighLife: replicator (B36/S23)      200 frames  final population 52
   Day & Night (B3678/S34678)          200 frames  final population 4959
   Seeds (B2/S)                         60 frames  final population 838
+  Brian's Brain (B2/S/C3)             120 frames  final population 229
   Wireworld: three clocks             240 frames  final population 401
-wrote viewer.html (690.9 KB) in 3.1s
+wrote viewer.html (784.6 KB) in 3.7s
 ```
 
 ## Viewing in a browser

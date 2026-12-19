@@ -259,7 +259,13 @@ def demo_sims(seed=7):
     sims.append({"id": "seeds", "title": "Seeds (B2/S)", "rule": _rules.SEEDS,
                  "frames": run(sd, _rules.SEEDS, 60),
                  "description": "No cell survives; an 8x8 seed explodes into chaos."})
-    # 6. Wireworld circuit.
+    # 6. Brian's Brain (3-state Generations rule).
+    bb = Grid.random(80, 80, 0.3, seed=seed + 3, wrap=True, region=(30, 30, 20, 20))
+    sims.append({"id": "brain", "title": "Brian's Brain (B2/S/C3)", "rule": _rules.BRIANS_BRAIN,
+                 "frames": run(bb, _rules.BRIANS_BRAIN, 120),
+                 "description": "Every live cell dies after one step and rests for one more; "
+                                "a sparse 20x20 seed throws off ships that collide and multiply."})
+    # 7. Wireworld circuit.
     ww = Grid(96, 64, wrap=False)
     for (x, y), s in _patterns.wireworld_clocks(96, 64).items():
         ww.set(x, y, s)
