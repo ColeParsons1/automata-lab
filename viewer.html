@@ -51,6 +51,7 @@ kbd { background:#21262d; border:1px solid var(--line); border-radius:4px; paddi
       <button id="back" title="step back">&#9664;&#9664;</button>
       <button id="fwd" title="step forward">&#9654;&#9654;</button>
       <button id="restart" title="restart">&#8634;</button>
+      <button id="png" title="save the current frame as PNG">PNG</button>
       <input id="scrub" type="range" min="0" value="0" aria-label="generation">
       <label>speed <input id="speed" type="range" min="1" max="60" value="15"></label>
       <span id="fps"></span>
@@ -142,6 +143,21 @@ const DATA = {"title":"automata-lab viewer","sims":[{"id":"life-soup","title":"L
     z.selectedIndex = i; applyZoom();
   }
 
+  function savePNG() {
+    // copy the frame at the on-screen scale with crisp pixels, then download it
+    const scale = Math.max(1, Math.round(parseFloat(board.style.width) / sim.width));
+    const out = document.createElement("canvas");
+    out.width = sim.width * scale; out.height = sim.height * scale;
+    const o = out.getContext("2d");
+    o.imageSmoothingEnabled = false;
+    o.drawImage(board, 0, 0, out.width, out.height);
+    const a = document.createElement("a");
+    a.download = sim.id + "-gen" + gen + ".png";
+    a.href = out.toDataURL("image/png");
+    a.click();
+    return a;
+  }
+
   function draw() {
     const cells = frames[gen], d = img.data;
     for (let i = 0, j = 0; i < cells.length; i++, j += 4) {
@@ -185,6 +201,7 @@ const DATA = {"title":"automata-lab viewer","sims":[{"id":"life-soup","title":"L
   $("play").onclick = toggle;
   $("back").onclick = () => stepBy(-1);
   $("fwd").onclick = () => stepBy(1);
+  $("png").onclick = () => { stop(); savePNG(); };
   $("restart").onclick = () => { stop(); gen = 0; draw(); };
   $("scrub").oninput = (e) => { stop(); gen = +e.target.value; draw(); };
   $("speed").oninput = (e) => { $("fps").textContent = e.target.value + " gen/s"; if (playing) { stop(); play(); } };

@@ -240,7 +240,8 @@ then open <http://localhost:8000/viewer.html>. Pick a simulation from the drop-d
 use Play/Pause, the step buttons, the scrubber and the speed slider (keyboard: space,
 left/right arrows, Home). The zoom menu (or <kbd>+</kbd>/<kbd>-</kbd>) switches between
 "fit" and fixed 1x-16x pixel scales; when the board is larger than the stage, scroll it to
-pan. The side panel shows the rule, generation, population sparkline,
+pan. The PNG button saves the current frame at the on-screen scale with crisp pixels
+(e.g. `life-soup-gen2.png`, 768x576 for the 128x96 soup at fit zoom). The side panel shows the rule, generation, population sparkline,
 the colour legend, and for the Life soup the census of the final debris. The file is fully
 self-contained, so opening it directly from disk also works.
 
@@ -297,7 +298,7 @@ structure at rule-space scale:
   Generations rules (they run and record already) — widening the rule
   space the census can sweep
 * Continuous automata (Lenia / SmoothLife) on a float grid.
-* Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
+* Viewer: click-to-edit cells and re-run from the edited frame.
 
 ## License
 

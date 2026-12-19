@@ -128,6 +128,7 @@ class ViewerTests(unittest.TestCase):
         for z in ("0", "1", "2", "4", "8", "16"):
             self.assertIn('<option value="%s">' % z, html)
         self.assertIn("function applyZoom()", html)
+        self.assertIn('id="png"', html)
 
     def test_cli_run_writes_viewer(self):
         with tempfile.TemporaryDirectory() as d:
