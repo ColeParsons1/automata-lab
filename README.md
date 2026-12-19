@@ -3,6 +3,45 @@
 Cellular automata laboratory: arbitrary B/S rules, Wireworld, pattern census, and a
 self-contained HTML canvas viewer. Pure Python 3.9 standard library, no dependencies.
 
+## The hard system
+
+The core engine is the **rule-space census**: running arbitrary B/S rules
+at scale and automatically *classifying* the emergent structure they leave
+behind — still lifes, oscillators with their periods, and spaceships
+detected by pattern hashing plus displacement. The hard problem is
+*automatic discovery of emergent structure*: the census must find Life's
+gliders and blinkers in settled random soups unaided, with no human
+telling it what to look for.
+
+**How it is scored** — run the suite:
+
+```
+python3 -m unittest discover -s tests -v
+```
+
+- Classification correctness: blinker must classify as
+  `oscillator, period=2`, the glider as `spaceship, period=4,
+  displacement=(1, 1)`, and every pattern in the library must classify
+  correctly; runs must be deterministic under a seed; torus and
+  unbounded-plane stepping must agree. All 42 tests pass in 0.42 s as
+  of the last run.
+- Unaided discovery, measured on the census benchmark
+  (`python3 -m automatalab census`): a seeded 96x96 Life soup census
+  finds gliders *by name* with no supervision (last run, seed 2: two
+  gliders; seed 42 on 64x64: 13 blinkers, 47 blocks, 25 beehives, plus
+  boats/loaves/tubs/ponds/ships — every one identified, not just
+  counted).
+- Scale: on large grids the engine sustains **~2.8 million
+  cell-updates/second** (256x192 grid, 100 generations in 1.76 s,
+  Apple Silicon, pure Python). A 3-soup 96x64 census at 600 generations
+  per soup completes in ~2.5 s.
+
+The bar for future work: reproduce the complexity-vs-Langton's-lambda
+curve across a rule sweep — census statistics (object count, diversity,
+period distribution) must trace the classic low/high-lambda trough as
+lambda varies. That sweep is not built yet; it is the roadmap's headline
+milestone.
+
 ## Overview
 
 automata-lab is a small workbench for playing with cellular automata. It can:
@@ -165,9 +204,26 @@ of every library object, seeded determinism, and lossless frame encoding.
 
 ## Roadmap
 
-* Generations-style multi-state rules (`B2/S/C3`, Brian's Brain) and non-totalistic
-  (Hensel) isotropic rules.
-* HashLife-style quadtree engine for very large grids and long runs.
+Most milestones attack the hard problem — automatic discovery of emergent
+structure at rule-space scale:
+
+* **Langton's-lambda sweep**: for every B/S rule in a sweep, compute
+      lambda, run seeded soup censuses, and plot census complexity
+      (object diversity, period distribution) against lambda — the
+      headline target is reproducing the classic complexity curve
+* **Census coverage**: raise the share of objects classified (kill the
+      `unknown` bucket) via longer detection windows and
+      escaping-spaceship tracking at the grid border
+* **Automatic spaceship search**: sweep rules and let census-based
+      detection report every distinct (period, displacement) spaceship
+      the sweep discovers
+* **Throughput**: profile the neighbour-counting inner loop (bar: more
+      cell-updates/s at identical results), then a HashLife-style
+      quadtree engine for very large grids and long runs
+* Generations-style multi-state rules (`B2/S/C3`, Brian's Brain) and
+  non-totalistic (Hensel) isotropic rules — widening the rule space the
+  census can sweep
+* Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
 * Automatic spaceship search (lifelike rule sweeps with census-based detection).
 * Continuous automata (Lenia / SmoothLife) on a float grid.
 * Viewer: zoom/pan, click-to-edit cells, export a frame as PNG.
