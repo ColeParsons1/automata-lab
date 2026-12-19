@@ -23,7 +23,7 @@ python3 -m unittest discover -s tests -v
   `oscillator, period=2`, the glider as `spaceship, period=4,
   displacement=(1, 1)`, and every pattern in the library must classify
   correctly; runs must be deterministic under a seed; torus and
-  unbounded-plane stepping must agree. All 57 tests pass in 0.29 s as
+  unbounded-plane stepping must agree. All 90 tests pass in about 3 s as
   of the last run.
 - Unaided discovery, measured on the census benchmark
   (`python3 -m automatalab census`): a seeded 96x96 Life soup census
@@ -267,7 +267,7 @@ print(census.detect_cycle(blinker, rule))          # (0, 2): cycle from gen 0, p
 ```
 $ python3 -m unittest discover -s tests -v
 ...
-Ran 57 tests in 0.289s
+Ran 90 tests in 3.189s
 
 OK
 ```
@@ -275,7 +275,9 @@ OK
 The suite covers rule parsing (all notations, error cases), blinker period 2, glider
 displacement of (1, 1) per 4 generations, torus wrap-around, grid vs. unbounded-plane
 agreement, the HighLife replicator, Wireworld electron propagation, census classification
-of every library object, seeded determinism, and lossless frame encoding.
+of every library object, seeded determinism, lossless frame encoding (up to 25 states),
+the bit-parallel step against a cell-by-cell reference, Generations rules, escaping
+spaceships, lambda and sweeps, RLE round trips, and the CLI's output and error handling.
 
 ## Roadmap
 

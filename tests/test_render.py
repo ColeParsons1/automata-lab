@@ -74,6 +74,30 @@ class PatternFileTests(unittest.TestCase):
         self.assertIn("no live cells", err)
 
 
+class CommandOutputTests(unittest.TestCase):
+    def test_rules_lists_every_registered_rule_once(self):
+        rc, out, _ = _cli(["rules"])
+        self.assertEqual(rc, 0)
+        for text in ("Life           B3/S23         2 states  lambda 0.273",
+                     "Wireworld      Wireworld      4 states",
+                     "Brian's Brain  B2/S/C3        3 states"):
+            self.assertIn(text, out)
+        self.assertEqual(out.count("B3/S23 "), 1)
+        self.assertIn("gosper-gun", out)
+
+    def test_classify_reports_period_and_displacement(self):
+        rc, out, _ = _cli(["classify", "lwss"])
+        self.assertEqual(out.strip(), "lwss under B3/S23: lwss (kind=spaceship, period=4, "
+                                      "displacement=(-2, 0), settled after 0 gens)")
+
+    def test_census_table_totals_match_kinds(self):
+        rc, out, _ = _cli(["census", "--size", "48x48", "--soups", "2", "--gens", "300"])
+        lines = out.splitlines()
+        kinds = dict(kv.split("=") for kv in lines[2][len("by kind: "):].split(", "))
+        rows = [int(line.split()[-1]) for line in lines[4:]]
+        self.assertEqual(sum(rows), sum(int(v) for v in kinds.values()))
+
+
 class EncodingTests(unittest.TestCase):
     def test_two_state_round_trip(self):
         frames = run(Grid.random(37, 23, 0.4, seed=3), LIFE, 25)
