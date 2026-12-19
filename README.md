@@ -72,7 +72,7 @@ repository is viewable straight away.
 | --- | --- |
 | `automatalab/engine.py` | `Grid` (bytearray cells, torus or bounded), `LifeLikeRule` (B/S rules), `parse_rule`, `run`, unbounded-plane `step_set` |
 | `automatalab/rules.py` | Named rules: Life `B3/S23`, HighLife `B36/S23`, Seeds `B2/S`, Day & Night `B3678/S34678`, 4-state Wireworld |
-| `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, a Wireworld clock circuit |
+| `automatalab/patterns.py` | Pattern library (still lifes, oscillators, glider, LWSS, Gosper gun, HighLife replicator, ...), ASCII and standard RLE parsers, an RLE writer (`to_rle`), a Wireworld clock circuit |
 | `automatalab/census.py` | Escaping-spaceship capture at the dead border, state-hash cycle detection (`detect_cycle` returns transient length and period), translation-normalised classification (still life / oscillator / spaceship / died), orientation-independent naming, object segmentation, seeded soup census |
 | `automatalab/render.py` | Delta-encoded frames (changed cells only, base-32 varint gaps) embedded as JSON in a self-contained canvas viewer |
 | `automatalab/sweep.py` | Langton's lambda for B/S rules, seeded random rule samples, and `run_sweep` (one census per rule, sorted by lambda) |
@@ -125,6 +125,17 @@ $ python3 -m automatalab run --rule B36/S23 --size 96x64 --gens 300 --seed 3
 rule B36/S23  grid 96x64  300 generations in 0.02s
 population: start 1835  min 456  max 2167  final 527
 no cycle within 200 further generations
+```
+
+`--save-rle final.rle` writes the last generation as standard RLE (with the rule in the
+header), so a settled result can be reloaded or opened in Golly:
+
+```
+$ python3 -m automatalab run --pattern r-pentomino --size 160x120 --gens 1103 --bounded --save-rle final.rle
+rule B3/S23  grid 160x120  1103 generations in 0.17s
+population: start 5  min 5  max 314  final 110
+final state enters a cycle of period 2 after 0 more generations
+wrote final.rle (generation 1103, 110 cells)
 ```
 
 Add `--out myrun.html` to record the run into a viewer, `--pattern glider` (or a path to an

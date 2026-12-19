@@ -2,7 +2,7 @@
 
 import re
 
-__all__ = ["parse_ascii", "parse_rle", "PATTERNS", "get", "wireworld_clocks"]
+__all__ = ["parse_ascii", "parse_rle", "to_rle", "PATTERNS", "get", "wireworld_clocks"]
 
 
 def parse_ascii(text, alive="O*#X"):
@@ -59,6 +59,60 @@ def parse_rle(text):
                 cells.append((x, y))
                 x += 1
     return cells, rule
+
+
+def to_rle(cells, rule=None, comment=None, width=70):
+    """Encode live ``(x, y)`` cells as standard RLE (inverse of :func:`parse_rle`).
+
+    The pattern is translated so its bounding box starts at the origin; runs
+    are ``b`` (dead), ``o`` (alive) and ``$`` (end of row), trailing dead cells
+    are omitted and lines are wrapped at ``width`` characters.
+    """
+    cells = set(cells)
+    lines = []
+    if comment:
+        lines.append("#C " + comment)
+    if not cells:
+        lines.append("x = 0, y = 0" + (", rule = %s" % rule if rule else ""))
+        lines.append("!")
+        return "\n".join(lines) + "\n"
+    x0 = min(x for x, _ in cells)
+    y0 = min(y for _, y in cells)
+    w = max(x for x, _ in cells) - x0 + 1
+    h = max(y for _, y in cells) - y0 + 1
+    lines.append("x = %d, y = %d%s" % (w, h, (", rule = %s" % rule) if rule else ""))
+    tokens = []
+
+    def emit(n, ch):
+        tokens.append(("%d%s" % (n, ch)) if n > 1 else ch)
+
+    pending_rows = 0
+    for y in range(h):
+        row = [(x + x0, y + y0) in cells for x in range(w)]
+        if not any(row):
+            pending_rows += 1
+            continue
+        if tokens or pending_rows:
+            emit(pending_rows + (1 if tokens else 0), "$")
+        pending_rows = 0
+        x = 0
+        last = max(i for i, v in enumerate(row) if v)
+        while x <= last:
+            v = row[x]
+            n = 1
+            while x + n <= last and row[x + n] == v:
+                n += 1
+            emit(n, "o" if v else "b")
+            x += n
+    tokens.append("!")
+    line = ""
+    for t in tokens:
+        if len(line) + len(t) > width:
+            lines.append(line)
+            line = ""
+        line += t
+    lines.append(line)
+    return "\n".join(lines) + "\n"
 
 
 _ASCII = {

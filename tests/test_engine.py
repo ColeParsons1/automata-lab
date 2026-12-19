@@ -189,6 +189,25 @@ class PatternParsingTests(unittest.TestCase):
         self.assertEqual(rule, "B3/S23")
         self.assertEqual(parse_rule(rule), LIFE)
 
+    def test_rle_writer_round_trips_every_library_pattern(self):
+        for name in patterns.PATTERNS:
+            cells = patterns.get(name)
+            text = patterns.to_rle(cells, "B3/S23")
+            back, rule = patterns.parse_rle(text)
+            self.assertEqual(sorted(back), sorted(cells), name)
+            self.assertEqual(rule, "B3/S23")
+            self.assertTrue(all(len(line) <= 70 for line in text.splitlines()), name)
+
+    def test_rle_writer_gun_matches_published_rle(self):
+        text = patterns.to_rle(patterns.get("gosper-gun"), width=1000)
+        self.assertIn("24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$"
+                      "2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!", text)
+
+    def test_rle_writer_blank_rows_and_offsets(self):
+        text = patterns.to_rle([(5, 7), (5, 10)])
+        self.assertEqual(text, "x = 1, y = 4\no3$o!\n")
+        self.assertEqual(patterns.to_rle([]), "x = 0, y = 0\n!\n")
+
     def test_unknown_pattern(self):
         with self.assertRaises(KeyError):
             patterns.get("no-such-thing")

@@ -124,6 +124,13 @@ def cmd_run(args):
         print("final state enters a cycle of period %d after %d more generations" % (cyc[1], cyc[0]))
     else:
         print("no cycle within %d further generations" % args.cycle_check)
+    if args.save_rle:
+        if rule.states != 2:
+            raise ValueError("--save-rle needs a two-state rule")
+        with open(args.save_rle, "w") as fh:
+            fh.write(_patterns.to_rle(frames[-1].live_cells(), rule.notation,
+                                      "generation %d of a %s run" % (args.gens, rule.name)))
+        print("wrote %s (generation %d, %d cells)" % (args.save_rle, args.gens, pops[-1]))
     if args.out:
         size = _render.write_viewer(args.out, [{
             "id": "run", "title": "%s run" % rule.name, "rule": rule, "frames": frames,
@@ -290,6 +297,7 @@ def build_parser():
     r.add_argument("--bounded", action="store_true", help="dead border instead of a torus")
     r.add_argument("--cycle-check", type=_count(1), default=200)
     r.add_argument("--out", help="write a viewer HTML file")
+    r.add_argument("--save-rle", help="write the final generation as an RLE file")
     r.set_defaults(func=cmd_run)
 
     c = sub.add_parser("census", help="census the debris of random soups")

@@ -6,7 +6,7 @@ import re
 import tempfile
 import unittest
 
-from automatalab import Grid, LIFE, WIREWORLD, run
+from automatalab import Grid, LIFE, WIREWORLD, parse_rule, run
 from automatalab import patterns, render
 from automatalab.cli import main
 
@@ -47,6 +47,18 @@ class PatternFileTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("rule B36/S23", out)
         self.assertIn("final 24", out)
+
+    def test_run_saves_final_generation_as_rle(self):
+        out = os.path.join(self.tmp.name, "final.rle")
+        rc, stdout, _ = _cli(["run", "--size", "40x30", "--gens", "37", "--seed", "5",
+                              "--rule", "B36/S23", "--save-rle", out])
+        self.assertEqual(rc, 0)
+        with open(out) as fh:
+            cells, rule = patterns.parse_rle(fh.read())
+        self.assertEqual(rule, "B36/S23")
+        final = run(Grid.random(40, 30, 0.3, seed=5), parse_rule("B36/S23"), 37)[-1]
+        self.assertEqual(len(cells), final.population())
+        self.assertIn("generation 37, %d cells" % final.population(), stdout)
 
     def test_pattern_larger_than_grid_is_an_error(self):
         rc, _, err = _cli(["run", "--pattern", "gosper-gun", "--size", "16x16", "--gens", "1"])
