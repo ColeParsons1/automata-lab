@@ -68,6 +68,26 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(c.label(), "still life (4 cells)")
 
 
+class SpeedLabelTests(unittest.TestCase):
+    def test_lwss_is_half_c_not_quarter(self):
+        # HighLife has no names, so the generic label is used.
+        c = census.classify(patterns.get("lwss"), HIGHLIFE)
+        self.assertEqual(c.kind, "spaceship")
+        self.assertEqual(c.speed(), "c/2")
+        self.assertTrue(c.label().startswith("c/2 spaceship"), c.label())
+
+    def test_glider_is_quarter_c(self):
+        c = census.classify(patterns.get("glider"), HIGHLIFE)
+        self.assertEqual(c.speed(), "c/4")
+
+    def test_reduced_fractions(self):
+        C = census.Classification
+        self.assertEqual(C("spaceship", 5, (2, 0)).speed(), "2c/5")
+        self.assertEqual(C("spaceship", 6, (0, -2)).speed(), "c/3")
+        self.assertEqual(C("spaceship", 1, (1, 0)).speed(), "c")
+        self.assertEqual(C("still life", 1).speed(), "0")
+
+
 class ComponentTests(unittest.TestCase):
     def test_separates_distant_objects(self):
         a = patterns.get("block")

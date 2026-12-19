@@ -8,6 +8,7 @@ lets the same machinery detect spaceships (a repeat with a non-zero offset).
 
 import random
 from collections import Counter
+from math import gcd as _gcd
 
 from .engine import Grid, LifeLikeRule
 from . import patterns as _patterns
@@ -94,8 +95,23 @@ class Classification(object):
             return "P%d oscillator (%d cells)" % (self.period, self.population)
         if self.kind == "spaceship":
             dx, dy = self.displacement
-            return "c/%d spaceship (%d,%d) (%d cells)" % (self.period, dx, dy, self.population)
+            return "%s spaceship (%d,%d) (%d cells)" % (self.speed(), dx, dy, self.population)
         return self.kind
+
+    def speed(self):
+        """Speed as a reduced fraction of c, e.g. ``c/4`` or ``2c/5``.
+
+        The distance travelled per period is the Chebyshev length of the
+        displacement, so an LWSS (2 cells in 4 generations) is ``c/2``.
+        """
+        dist = max(abs(self.displacement[0]), abs(self.displacement[1]))
+        if not dist or not self.period:
+            return "0"
+        g = _gcd(dist, self.period)
+        num, den = dist // g, self.period // g
+        if den == 1:
+            return "%sc" % ("" if num == 1 else num)
+        return "%sc/%d" % ("" if num == 1 else num, den)
 
     def __repr__(self):
         return "Classification(%r, period=%d, displacement=%r, name=%r)" % (
